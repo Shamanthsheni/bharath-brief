@@ -1,0 +1,9 @@
+requests>=2.31.0
+feedparser>=6.0.11
+beautifulsoup4>=4.12.3
+lxml>=5.1.0
+google-generativeai>=0.8.0
+supabase>=2.4.0
+python-dotenv>=1.0.1
+gdeltdoc>=1.12.0
+schedule>=1.2.1
