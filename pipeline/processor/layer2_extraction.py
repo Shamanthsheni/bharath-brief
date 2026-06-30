@@ -18,6 +18,8 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
 genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
 extract_model = genai.GenerativeModel('gemini-2.5-flash-lite-preview-06-17')
 
+from .gemini_retry import call_with_retry
+
 EXTRACTION_PROMPT = """Extract structured entities from this article. Return ONLY JSON.
 
 ARTICLE:
@@ -46,7 +48,7 @@ def extract_entities(article):
             title=article.get('title', ''),
             text=article.get('text', '')[:2000]
         )
-        response = extract_model.generate_content(prompt)
+        response = call_with_retry(extract_model, prompt)
         text = clean_json(response.text)
         result = json.loads(text)
 

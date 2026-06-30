@@ -20,6 +20,8 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
 genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
 enrich_model = genai.GenerativeModel('gemini-2.5-flash-preview-05-20')
 
+from .gemini_retry import call_with_retry
+
 ENRICHMENT_PROMPT = """Enrich this validated problem into a full structured brief.
 
 VALIDATED SIGNAL:
@@ -85,7 +87,7 @@ def enrich_problem(signal):
             source_date=signal.get('source_date', ''),
             text=signal.get('text', '')[:3000]
         )
-        response = enrich_model.generate_content(prompt)
+        response = call_with_retry(enrich_model, prompt)
         text = clean_json(response.text)
         brief = json.loads(text)
 

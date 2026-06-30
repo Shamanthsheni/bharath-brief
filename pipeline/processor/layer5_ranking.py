@@ -22,6 +22,8 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
 genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
 rank_model = genai.GenerativeModel('gemini-2.5-flash-lite-preview-06-17')
 
+from .gemini_retry import call_with_retry
+
 RANKING_PROMPT = """Score this problem brief on four dimensions for ranking purposes.
 
 BRIEF:
@@ -58,7 +60,7 @@ def score_brief(brief):
             existing_attempts=brief.get('existing_attempts', ''),
             severity=brief.get('severity_indicator', '')
         )
-        response = rank_model.generate_content(prompt)
+        response = call_with_retry(rank_model, prompt)
         text = response.text.strip()
         if '```' in text:
             for p in text.split('```'):
