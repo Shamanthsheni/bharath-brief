@@ -83,8 +83,8 @@ def run():
         return
 
     # ── Buffer before API-heavy layers ──
-    log("Waiting 60s before Layer 2...")
-    time.sleep(60)
+    log("Waiting 180s before Layer 2...")
+    time.sleep(180)
 
     # ── LAYER 2: AI Extraction ──
     log("LAYER 2: AI Extraction (Flash-Lite)...")
@@ -95,8 +95,8 @@ def run():
         log("No problem signals extracted. Exiting.")
         return
 
-    log("Waiting 60s before Layer 3...")
-    time.sleep(60)
+    log("Waiting 180s before Layer 3...")
+    time.sleep(180)
 
     # ── LAYER 3: AI Validation ──
     log("LAYER 3: AI Validation (Flash-Lite)...")
@@ -108,8 +108,8 @@ def run():
         send_alert(f"Pipeline: {len(new_articles)} articles -> {len(extracted)} extracted -> 0 validated. Check prompts.")
         return
 
-    log("Waiting 60s before Layer 4...")
-    time.sleep(60)
+    log("Waiting 180s before Layer 4...")
+    time.sleep(180)
 
     # ── LAYER 4: AI Enrichment ──
     log("LAYER 4: AI Enrichment (Flash — quality model)...")
@@ -120,8 +120,8 @@ def run():
         log("No briefs generated. Exiting.")
         return
 
-    log("Waiting 60s before Layer 5...")
-    time.sleep(60)
+    log("Waiting 180s before Layer 5...")
+    time.sleep(180)
 
     # ── LAYER 5: AI Ranking ──
     log("LAYER 5: AI Ranking (Flash-Lite — THE MOAT)...")

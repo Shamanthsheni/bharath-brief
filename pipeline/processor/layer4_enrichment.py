@@ -10,6 +10,7 @@ import google.generativeai as genai
 import json
 import os
 import re
+import time
 from datetime import datetime
 
 # Fix Windows cp1252 encoding
@@ -139,5 +140,6 @@ def run_enrichment(validated_signals):
         brief = enrich_problem(signal)
         if brief:
             briefs.append(brief)
+        time.sleep(5)  # ~12 calls/min, under 10-15 RPM Flash limit
     print(f"  Layer 4 Enrichment: {len(briefs)} briefs enriched")
     return briefs

@@ -76,12 +76,12 @@ def run_extraction(articles):
     extracted = []
     for i, a in enumerate(articles):
         if i > 0 and i % 50 == 0:
-            time.sleep(5)
+            time.sleep(15)
         safe_title = a.get('title', '')[:50].encode('ascii', errors='replace').decode('ascii')
         print(f"  L2 extracting {i+1}/{len(articles)}: {safe_title}")
         result = extract_entities(a)
         if result:
             extracted.append(result)
-        time.sleep(0.1)
+        time.sleep(2.5)  # ~24 calls/min, under 30 RPM Flash-Lite limit
     print(f"  Layer 2 Extraction: {len(extracted)}/{len(articles)} mention problems")
     return extracted

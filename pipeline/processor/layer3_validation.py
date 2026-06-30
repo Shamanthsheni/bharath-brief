@@ -96,7 +96,7 @@ def run_validation(extracted_articles):
     validated = []
     for i, a in enumerate(extracted_articles):
         if i > 0 and i % 50 == 0:
-            time.sleep(5)
+            time.sleep(15)
 
         safe_title = a.get('title', '')[:50].encode('ascii', errors='replace').decode('ascii')
         print(f"  L3 validating {i+1}/{len(extracted_articles)}: {safe_title}")
@@ -112,7 +112,7 @@ def run_validation(extracted_articles):
             result['_fuse_with'] = existing_id
 
         validated.append(result)
-        time.sleep(0.1)
+        time.sleep(2.5)  # ~24 calls/min, under 30 RPM Flash-Lite limit
 
     print(f"  Layer 3 Validation: {len(validated)}/{len(extracted_articles)} passed")
     return validated

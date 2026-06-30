@@ -13,6 +13,7 @@ import io
 import google.generativeai as genai
 import json
 import os
+import time
 
 # Fix Windows cp1252 encoding
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
@@ -107,6 +108,7 @@ def run_ranking(briefs, top_n=30):
         safe_title = b.get('title', '')[:50].encode('ascii', errors='replace').decode('ascii')
         print(f"  L5 ranking {i+1}/{len(briefs)}: {safe_title}")
         scored.append(score_brief(b))
+        time.sleep(2.5)  # ~24 calls/min, under 30 RPM Flash-Lite limit
 
     for b in scored:
         signal_count = b.get('fused_source_count', 1)
