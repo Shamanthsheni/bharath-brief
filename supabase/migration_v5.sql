@@ -1,3 +1,6 @@
+-- BEFORE RUNNING: execute this first and verify no unexpected values:
+-- SELECT DISTINCT sector FROM briefs;
+
 -- ================================================
 -- Bharat Brief v5.0 Schema Migration
 -- Run this against your live Supabase DB via SQL Editor
@@ -39,3 +42,9 @@ $$ LANGUAGE sql IMMUTABLE;
 -- 5. Index for ranked admin review
 CREATE INDEX IF NOT EXISTS briefs_rank_score_idx
   ON briefs(rank_score DESC) WHERE status = 'draft';
+
+-- 6. Backfill rank_score for existing drafts using defaults for new columns
+UPDATE briefs SET rank_score = calculate_rank_score(
+  COALESCE(urgency_score, 5), COALESCE(confidence_score, 5),
+  5, COALESCE(signal_count, 1), 5
+) WHERE rank_score IS NULL AND status = 'draft';
