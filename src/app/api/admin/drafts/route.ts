@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
       .from('briefs')
       .select('*')
       .eq('status', 'draft')
-      .order('created_at', { ascending: false })
+      .order('rank_score', { ascending: false, nullsFirst: false })
       .limit(50);
 
     if (error) throw error;

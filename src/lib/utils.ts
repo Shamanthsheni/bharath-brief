@@ -69,18 +69,26 @@ export function timeAgo(dateStr: string): string {
   return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-/** Sector configuration map */
+/** Format rank score for display */
+export function formatRankScore(score: number | null | undefined): string {
+  if (score == null) return '—';
+  return score.toFixed(1);
+}
+
+/** Sector configuration map — v5 with legal + cyber */
 export const SECTOR_CONFIG: Record<Sector, SectorConfig> = {
-  health:    { label: 'Health',     emoji: '🏥', color: 'var(--health)',    bg: 'var(--health-bg)' },
-  agri:      { label: 'Agri',       emoji: '🌾', color: 'var(--agri)',      bg: 'var(--agri-bg)' },
-  finance:   { label: 'Finance',    emoji: '💰', color: 'var(--finance)',   bg: 'var(--finance-bg)' },
-  education: { label: 'Education',  emoji: '🎓', color: 'var(--education)', bg: 'var(--education-bg)' },
-  infra:     { label: 'Infra',      emoji: '🏗️', color: 'var(--infra)',     bg: 'var(--infra-bg)' },
-  msme:      { label: 'MSME',       emoji: '🏭', color: 'var(--msme)',      bg: 'var(--msme-bg)' },
-  climate:   { label: 'Climate',    emoji: '🌿', color: 'var(--climate)',   bg: 'var(--climate-bg)' },
-  women:     { label: 'Women',      emoji: '👩', color: 'var(--women)',     bg: 'var(--women-bg)' },
-  transport: { label: 'Transport',  emoji: '🚌', color: 'var(--transport)', bg: 'var(--transport-bg)' },
-  water:     { label: 'Water',      emoji: '💧', color: 'var(--water)',     bg: 'var(--water-bg)' },
+  health:    { label: 'Health',       emoji: '🏥', color: 'var(--health)',    bg: 'var(--health-bg)' },
+  agri:      { label: 'Agri',         emoji: '🌾', color: 'var(--agri)',      bg: 'var(--agri-bg)' },
+  finance:   { label: 'Finance',      emoji: '💰', color: 'var(--finance)',   bg: 'var(--finance-bg)' },
+  education: { label: 'Education',    emoji: '🎓', color: 'var(--education)', bg: 'var(--education-bg)' },
+  infra:     { label: 'Infra',        emoji: '🏗️', color: 'var(--infra)',     bg: 'var(--infra-bg)' },
+  msme:      { label: 'MSME',         emoji: '🏭', color: 'var(--msme)',      bg: 'var(--msme-bg)' },
+  climate:   { label: 'Climate',      emoji: '🌿', color: 'var(--climate)',   bg: 'var(--climate-bg)' },
+  women:     { label: 'Women',        emoji: '👩', color: 'var(--women)',     bg: 'var(--women-bg)' },
+  transport: { label: 'Transport',    emoji: '🚌', color: 'var(--transport)', bg: 'var(--transport-bg)' },
+  water:     { label: 'Water',        emoji: '💧', color: 'var(--water)',     bg: 'var(--water-bg)' },
+  legal:     { label: 'Legal',        emoji: '⚖️', color: 'var(--infra)',     bg: 'var(--infra-bg)' },
+  cyber:     { label: 'Cyber',        emoji: '🔒', color: 'var(--finance)',   bg: 'var(--finance-bg)' },
 };
 
 /** Source type display names */

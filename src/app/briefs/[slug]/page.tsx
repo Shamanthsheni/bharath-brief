@@ -113,6 +113,22 @@ export default async function BriefDetailPage({ params }: PageProps) {
 
         <UrgencyMeter score={brief.urgency_score} showLabel className="mb-4" />
 
+        {/* v5 Intelligence Scores */}
+        <div className="grid grid-cols-5 gap-2 p-3 rounded-lg bg-surface-2 mb-4">
+          {[
+            { label: 'Urgency', val: brief.urgency_score, color: 'var(--urgency-high)' },
+            { label: 'Confidence', val: brief.confidence_score, color: 'var(--brand)' },
+            { label: 'Novelty', val: brief.novelty_score, color: 'var(--accent)' },
+            { label: 'Signals', val: brief.fused_source_count ?? brief.signal_count, color: 'var(--agri)' },
+            { label: 'Solution Gap', val: brief.solution_gap_score, color: 'var(--finance)' },
+          ].map((s) => (
+            <div key={s.label} className="text-center">
+              <div className="text-lg font-bold" style={{ color: s.color }}>{s.val ?? '—'}</div>
+              <div className="text-[10px] text-ink-400 uppercase tracking-wider">{s.label}</div>
+            </div>
+          ))}
+        </div>
+
         {brief.sdg_tags && brief.sdg_tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {brief.sdg_tags.map((tag) => (
@@ -167,28 +183,34 @@ export default async function BriefDetailPage({ params }: PageProps) {
           )}
         </section>
 
-        {/* Section 3: Market Size */}
-        <section className="section-market rounded-xl border border-border bg-surface p-6">
-          <h2 className="text-lg font-bold mb-3" style={{ fontFamily: 'var(--font-display)', color: 'var(--finance)' }}>
-            Market Size
-          </h2>
-          <div className="p-4 rounded-lg bg-finance-bg">
-            <pre
-              className="whitespace-pre-wrap text-sm leading-relaxed"
-              style={{ fontFamily: 'var(--font-mono)', color: 'var(--ink-900)' }}
-            >
-              {brief.tam_formula}
-            </pre>
-            {brief.tam_value && (
-              <div className="mt-3 pt-3 border-t border-finance/20">
-                <span className="text-2xl font-bold" style={{ fontFamily: 'var(--font-mono)', color: 'var(--finance)' }}>
-                  = {formatTAM(brief.tam_value)} TAM
-                </span>
-              </div>
+        {/* Section 3: Market Size — only if TAM data exists (v5: TAM is optional) */}
+        {(brief.tam_formula || brief.tam_value) && (
+          <section className="section-market rounded-xl border border-border bg-surface p-6">
+            <h2 className="text-lg font-bold mb-3" style={{ fontFamily: 'var(--font-display)', color: 'var(--finance)' }}>
+              Market Size
+            </h2>
+            <div className="p-4 rounded-lg bg-finance-bg">
+              {brief.tam_formula && (
+                <pre
+                  className="whitespace-pre-wrap text-sm leading-relaxed"
+                  style={{ fontFamily: 'var(--font-mono)', color: 'var(--ink-900)' }}
+                >
+                  {brief.tam_formula}
+                </pre>
+              )}
+              {brief.tam_value && (
+                <div className={brief.tam_formula ? 'mt-3 pt-3 border-t border-finance/20' : ''}>
+                  <span className="text-2xl font-bold" style={{ fontFamily: 'var(--font-mono)', color: 'var(--finance)' }}>
+                    = {formatTAM(brief.tam_value)} TAM
+                  </span>
+                </div>
+              )}
+            </div>
+            {brief.tam_source && (
+              <p className="text-xs text-ink-500 mt-3">Source: {brief.tam_source}</p>
             )}
-          </div>
-          <p className="text-xs text-ink-500 mt-3">Source: {brief.tam_source}</p>
-        </section>
+          </section>
+        )}
 
         {/* Section 4: Why Existing Solutions Fail */}
         {(brief.existing_attempts || brief.why_existing_fail) && (
@@ -273,6 +295,29 @@ export default async function BriefDetailPage({ params }: PageProps) {
             </a>
           )}
         </div>
+
+        {/* Fused sources — v5 corroboration */}
+        {brief.fused_sources && brief.fused_sources.length > 0 && (
+          <div className="mt-3 pt-3 border-t border-border">
+            <p className="text-xs font-semibold text-ink-500 mb-1.5">
+              Corroborated by {brief.fused_sources.length} additional source{brief.fused_sources.length > 1 ? 's' : ''}:
+            </p>
+            <ul className="space-y-1">
+              {brief.fused_sources.map((fs, i) => (
+                <li key={i} className="text-xs text-ink-500">
+                  {fs.url ? (
+                    <a href={fs.url} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
+                      {fs.name || 'Source'}
+                    </a>
+                  ) : (
+                    <span>{fs.name || 'Unknown source'}</span>
+                  )}
+                  {fs.date && <span className="text-ink-400"> · {fs.date}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {/* Related Briefs */}

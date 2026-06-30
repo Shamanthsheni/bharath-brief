@@ -1,11 +1,12 @@
 /* ──────────────────────────────────────────────────────────
-   Bharat Brief — Core TypeScript Types
+   Bharat Brief v5.0 — Core TypeScript Types
    ────────────────────────────────────────────────────────── */
 
 // ── Sector enum ──
 export const SECTORS = [
   'health', 'agri', 'finance', 'education',
   'infra', 'msme', 'climate', 'women', 'transport', 'water',
+  'legal', 'cyber',
 ] as const;
 export type Sector = (typeof SECTORS)[number];
 
@@ -26,7 +27,14 @@ export type Frequency = (typeof FREQUENCIES)[number];
 export const STATUSES = ['draft', 'published', 'archived', 'duplicate'] as const;
 export type BriefStatus = (typeof STATUSES)[number];
 
-// ── Core Brief type ──
+// ── Fused Source entry ──
+export interface FusedSource {
+  name: string;
+  url: string;
+  date: string;
+}
+
+// ── Core Brief type — v5.0 ──
 export interface Brief {
   id: string;
   title: string;
@@ -44,16 +52,25 @@ export interface Brief {
   affected_count: number | null;
   affected_count_source: string | null;
   frequency: Frequency;
-  tam_formula: string;
+  // TAM is now optional (v5 change)
+  tam_formula: string | null;
   tam_value: number | null;
-  tam_source: string;
+  tam_source: string | null;
   existing_attempts: string | null;
   why_existing_fail: string | null;
   validation_steps: string[];
   who_to_talk_to: string[];
+  // Intelligence scores — v5 expanded from 2 to 5 dimensions
   urgency_score: number;
   confidence_score: number;
+  novelty_score: number | null;
+  solution_gap_score: number | null;
+  rank_score: number | null;
+  // Source fusion — v5
   signal_count: number;
+  fused_source_count: number;
+  fused_sources: FusedSource[] | null;
+  // Status
   status: BriefStatus;
   published_at: string | null;
   created_at: string;
@@ -116,7 +133,7 @@ export interface BriefStatsResponse {
 }
 
 // ── Filter state ──
-export type SortOption = 'latest' | 'urgent' | 'tam';
+export type SortOption = 'latest' | 'urgent' | 'tam' | 'rank';
 
 export interface BriefFilters {
   sector?: Sector[];

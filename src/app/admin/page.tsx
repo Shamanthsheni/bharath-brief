@@ -189,9 +189,14 @@ export default function AdminPage() {
                 <div className="flex items-center gap-2 mb-3">
                   <Badge sector={brief.sector as Sector} size="sm" />
                   <span className="text-xs text-ink-500">{brief.state}</span>
+                  {(brief.fused_source_count ?? 1) > 1 && (
+                    <span className="text-xs font-bold px-1.5 py-0.5 rounded-full bg-brand-light text-brand">
+                      {brief.fused_source_count} sources
+                    </span>
+                  )}
                   <span className="ml-auto text-xs font-bold"
-                    style={{ color: brief.urgency_score >= 8 ? 'var(--urgency-high)' : brief.urgency_score >= 5 ? 'var(--urgency-mid)' : 'var(--urgency-low)' }}>
-                    🔥 {brief.urgency_score}/10
+                    style={{ color: 'var(--brand)' }}>
+                    Rank: {brief.rank_score?.toFixed(1) ?? '—'}
                   </span>
                 </div>
 
@@ -200,7 +205,21 @@ export default function AdminPage() {
                   {brief.title}
                 </h3>
 
-                <UrgencyMeter score={brief.urgency_score} className="mb-3" />
+                {/* 5 Intelligence Scores */}
+                <div className="grid grid-cols-5 gap-1.5 mb-3 p-2 rounded-lg bg-surface-2">
+                  {[
+                    { label: 'Urgency', val: brief.urgency_score, color: 'var(--urgency-high)' },
+                    { label: 'Confidence', val: brief.confidence_score, color: 'var(--brand)' },
+                    { label: 'Novelty', val: brief.novelty_score, color: 'var(--accent)' },
+                    { label: 'Signals', val: brief.signal_count, color: 'var(--agri)' },
+                    { label: 'Gap', val: brief.solution_gap_score, color: 'var(--finance)' },
+                  ].map((s) => (
+                    <div key={s.label} className="text-center">
+                      <div className="text-sm font-bold" style={{ color: s.color }}>{s.val ?? '—'}</div>
+                      <div className="text-[9px] text-ink-400 uppercase tracking-wider">{s.label}</div>
+                    </div>
+                  ))}
+                </div>
 
                 {/* Problem statement */}
                 <p className="text-sm text-ink-500 mb-3 leading-relaxed">
