@@ -16,7 +16,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
 _client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
-EXTRACT_MODEL = 'gemini-2.5-flash-lite'
+EXTRACT_MODEL = 'gemini-2.0-flash-lite'
 
 from .gemini_retry import call_with_retry
 
@@ -48,7 +48,7 @@ def extract_entities(article, debug_raw=False):
             title=article.get('title', ''),
             text=article.get('text', '')[:2000]
         )
-        response = call_with_retry(_client, EXTRACT_MODEL, prompt)
+        response = call_with_retry(_client, EXTRACT_MODEL, prompt, layer_name='L2')
         raw_text = response.text
         if debug_raw:
             print(f"  L2 RAW RESPONSE: {repr(raw_text[:500])}")

@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-Bharat Brief Pipeline v5.0 — 7-Layer Architecture
+Bharat Brief Pipeline v5.1 — 7-Layer Architecture + Pre-Filter
 Runs daily at 5am IST via GitHub Actions
 
-Layer 1: Passive Scanner (sources)
-Layer 2: AI Extraction (entity extraction — Flash-Lite)
-Layer 3: AI Validation (real? solvable? — Flash-Lite)
-Layer 4: AI Enrichment (full brief generation — Flash)
-Layer 5: AI Ranking (5-dimension scoring — Flash-Lite)
-Layer 6: Admin Review (human, via web dashboard)
-Layer 7: Published Brief (after approval)
+Layer 1:   Passive Scanner (sources)
+Layer 1.5: Deterministic Pre-Filter (keyword scoring, zero API calls)
+Layer 2:   AI Extraction (entity extraction — 2.0-Flash-Lite)
+Layer 3:   AI Validation (real? solvable? — 2.0-Flash-Lite)
+Layer 4:   AI Enrichment (full brief generation — 2.5-Flash)
+Layer 5:   AI Ranking (5-dimension scoring — 2.0-Flash-Lite)
+Layer 6:   Admin Review (human, via web dashboard)
+Layer 7:   Published Brief (after approval)
 """
 import os
 import sys
@@ -35,6 +36,8 @@ from processor.layer3_validation import run_validation
 from processor.layer4_enrichment import run_enrichment
 from processor.layer5_ranking import run_ranking
 from processor.deduplicator import apply_fusion
+from processor.prefilter import run_prefilter
+from processor.quota_guard import print_summary as print_quota_summary
 
 from uploader import upload_brief
 from url_cache import get_new_articles
@@ -82,13 +85,22 @@ def run():
         send_alert("Pipeline: 0 new articles today. All URLs already seen.")
         return
 
+    # ── LAYER 1.5: Deterministic Pre-Filter (zero API calls) ──
+    log("LAYER 1.5: Keyword pre-filter (no API calls)...")
+    filtered = run_prefilter(new_articles, max_articles=100)
+    log(f"Layer 1.5 complete: {len(filtered)} articles pass keyword filter")
+
+    if len(filtered) == 0:
+        log("No articles passed keyword pre-filter. Exiting.")
+        return
+
     # ── Buffer before API-heavy layers ──
     log("Waiting 180s before Layer 2...")
     time.sleep(180)
 
     # ── LAYER 2: AI Extraction ──
-    log("LAYER 2: AI Extraction (Flash-Lite)...")
-    extracted = run_extraction(new_articles)
+    log("LAYER 2: AI Extraction (2.0-Flash-Lite)...")
+    extracted = run_extraction(filtered)
     log(f"Layer 2 complete: {len(extracted)} articles mention problems")
 
     if len(extracted) == 0:
@@ -99,7 +111,7 @@ def run():
     time.sleep(180)
 
     # ── LAYER 3: AI Validation ──
-    log("LAYER 3: AI Validation (Flash-Lite)...")
+    log("LAYER 3: AI Validation (2.0-Flash-Lite)...")
     validated = run_validation(extracted)
     log(f"Layer 3 complete: {len(validated)} validated (real + solvable)")
 
@@ -112,7 +124,7 @@ def run():
     time.sleep(180)
 
     # ── LAYER 4: AI Enrichment ──
-    log("LAYER 4: AI Enrichment (Flash — quality model)...")
+    log("LAYER 4: AI Enrichment (2.5-Flash — quality model)...")
     enriched = run_enrichment(validated)
     log(f"Layer 4 complete: {len(enriched)} briefs enriched")
 
@@ -124,7 +136,7 @@ def run():
     time.sleep(180)
 
     # ── LAYER 5: AI Ranking ──
-    log("LAYER 5: AI Ranking (Flash-Lite — THE MOAT)...")
+    log("LAYER 5: AI Ranking (2.0-Flash-Lite — THE MOAT)...")
     top_briefs = run_ranking(enriched, top_n=30)
     log(f"Layer 5 complete: top {len(top_briefs)} briefs selected for admin review")
 
@@ -146,12 +158,14 @@ def run():
     log(f"  PIPELINE COMPLETE in {duration}s")
     log(f"  Collected:   {len(raw)}")
     log(f"  New:         {len(new_articles)}")
+    log(f"  Pre-filter:  {len(filtered)}")
     log(f"  Extracted:   {len(extracted)}")
     log(f"  Validated:   {len(validated)}")
     log(f"  Enriched:    {len(enriched)}")
     log(f"  Ranked top:  {len(top_briefs)}")
     log(f"  Fused:       {len(top_briefs) - len(standalone)}")
     log(f"  Uploaded:    {uploaded} drafts ready for Layer 6 review")
+    print_quota_summary()
     log("=" * 55)
 
     # Send summary notification

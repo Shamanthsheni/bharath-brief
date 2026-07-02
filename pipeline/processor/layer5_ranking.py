@@ -20,7 +20,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
 _client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
-RANK_MODEL = 'gemini-2.5-flash-lite'
+RANK_MODEL = 'gemini-2.0-flash-lite'
 
 from .gemini_retry import call_with_retry
 
@@ -60,7 +60,7 @@ def score_brief(brief):
             existing_attempts=brief.get('existing_attempts', ''),
             severity=brief.get('severity_indicator', '')
         )
-        response = call_with_retry(_client, RANK_MODEL, prompt)
+        response = call_with_retry(_client, RANK_MODEL, prompt, layer_name='L5')
         text = response.text.strip()
         if '```' in text:
             for p in text.split('```'):

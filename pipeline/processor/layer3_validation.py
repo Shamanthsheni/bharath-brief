@@ -24,7 +24,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
 _client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
-VALIDATE_MODEL = 'gemini-2.5-flash-lite'
+VALIDATE_MODEL = 'gemini-2.0-flash-lite'
 
 from .gemini_retry import call_with_retry
 
@@ -69,7 +69,7 @@ def validate_signal(article):
             stakeholders=article.get('stakeholders_mentioned', []),
             text=article.get('text', '')[:2000]
         )
-        response = call_with_retry(_client, VALIDATE_MODEL, prompt)
+        response = call_with_retry(_client, VALIDATE_MODEL, prompt, layer_name='L3')
         text = clean_json(response.text)
         result = json.loads(text)
 

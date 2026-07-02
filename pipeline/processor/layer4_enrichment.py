@@ -87,7 +87,7 @@ def enrich_problem(signal):
             source_date=signal.get('source_date', ''),
             text=signal.get('text', '')[:3000]
         )
-        response = call_with_retry(_client, ENRICH_MODEL, prompt)
+        response = call_with_retry(_client, ENRICH_MODEL, prompt, layer_name='L4')
         text = clean_json(response.text)
         brief = json.loads(text)
 
