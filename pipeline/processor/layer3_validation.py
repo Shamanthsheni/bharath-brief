@@ -13,7 +13,7 @@ Now validates only:
 """
 import sys
 import io
-import google.generativeai as genai
+from google import genai
 import json
 import os
 import time
@@ -23,8 +23,8 @@ from .deduplicator import check_similarity
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
-genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
-validate_model = genai.GenerativeModel('gemini-2.5-flash-lite-preview-06-17')
+_client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
+VALIDATE_MODEL = 'gemini-2.5-flash-lite'
 
 from .gemini_retry import call_with_retry
 
@@ -69,7 +69,7 @@ def validate_signal(article):
             stakeholders=article.get('stakeholders_mentioned', []),
             text=article.get('text', '')[:2000]
         )
-        response = call_with_retry(validate_model, prompt)
+        response = call_with_retry(_client, VALIDATE_MODEL, prompt)
         text = clean_json(response.text)
         result = json.loads(text)
 
@@ -78,7 +78,8 @@ def validate_signal(article):
             article['severity_indicator'] = result.get('severity_indicator', 'medium')
             return article
         return None
-    except Exception:
+    except Exception as e:
+        print(f"  L3 ERROR on article '{article.get('title', '')[:50]}': {repr(e)}")
         return None
 
 

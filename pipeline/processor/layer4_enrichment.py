@@ -6,7 +6,7 @@ actionable substance. Uses Gemini Flash (better quality, lower quota).
 """
 import sys
 import io
-import google.generativeai as genai
+from google import genai
 import json
 import os
 import re
@@ -17,8 +17,8 @@ from datetime import datetime
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
-genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
-enrich_model = genai.GenerativeModel('gemini-2.5-flash-preview-05-20')
+_client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
+ENRICH_MODEL = 'gemini-2.5-flash'
 
 from .gemini_retry import call_with_retry
 
@@ -87,7 +87,7 @@ def enrich_problem(signal):
             source_date=signal.get('source_date', ''),
             text=signal.get('text', '')[:3000]
         )
-        response = call_with_retry(enrich_model, prompt)
+        response = call_with_retry(_client, ENRICH_MODEL, prompt)
         text = clean_json(response.text)
         brief = json.loads(text)
 
@@ -111,7 +111,7 @@ def enrich_problem(signal):
 
         return brief
     except Exception as e:
-        print(f"  Enrichment error: {e}")
+        print(f"  L4 ERROR on signal '{signal.get('title', '')[:50]}': {repr(e)}")
         return None
 
 

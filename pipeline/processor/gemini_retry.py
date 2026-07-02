@@ -1,22 +1,39 @@
 """
 Shared Gemini API call wrapper with exponential backoff for 429 rate-limit errors.
+Uses the new google.genai SDK (google-genai package, NOT google-generativeai).
 Used by all pipeline layers to ensure no articles are silently dropped due to
 transient rate limiting.
 """
 import time
-import google.generativeai as genai
 
-
-# google.generativeai raises google.api_core.exceptions.ResourceExhausted on 429
+# google-genai raises google.genai.errors.APIError (status_code 429) on rate limits
 try:
-    from google.api_core.exceptions import ResourceExhausted
+    from google.genai import errors as genai_errors
+    _RateLimitError = genai_errors.APIError
 except ImportError:
-    ResourceExhausted = Exception  # Fallback if import structure changes
+    _RateLimitError = Exception  # Fallback
 
 
-def call_with_retry(model, prompt, max_retries=4, initial_wait=15):
+def _is_retriable(e):
+    """Return True if this exception is a 429 or 503 (retriable server error)."""
+    if isinstance(e, _RateLimitError):
+        code = getattr(e, 'code', None) or getattr(e, 'status_code', None)
+        if code in (429, 503):
+            return True
+        msg = str(e)
+        if '429' in msg or '503' in msg or 'RESOURCE_EXHAUSTED' in msg or 'UNAVAILABLE' in msg:
+            return True
+    return False
+
+
+def call_with_retry(client, model_name, prompt, max_retries=4, initial_wait=15):
     """
     Call Gemini's generate_content with exponential backoff on 429 errors.
+
+    Args:
+        client: google.genai.Client instance
+        model_name: string model ID (e.g. 'gemini-2.5-flash-lite-preview-06-17')
+        prompt: string prompt to send
 
     Retry schedule (with initial_wait=15):
       Attempt 1: immediate
@@ -31,20 +48,24 @@ def call_with_retry(model, prompt, max_retries=4, initial_wait=15):
 
     for attempt in range(max_retries + 1):
         try:
-            response = model.generate_content(prompt)
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
             return response
-        except ResourceExhausted as e:
-            last_exception = e
-            if attempt < max_retries:
-                wait = initial_wait * (2 ** attempt)
-                print(f"  ⚠ 429 rate limited (attempt {attempt + 1}/{max_retries + 1}). "
-                      f"Waiting {wait}s before retry...")
-                time.sleep(wait)
-            else:
-                print(f"  ✗ 429 rate limited — all {max_retries + 1} attempts exhausted.")
-                raise
         except Exception as e:
-            # Non-rate-limit errors (malformed response, network, etc.) — don't retry
-            raise
+            if _is_retriable(e):
+                last_exception = e
+                if attempt < max_retries:
+                    wait = initial_wait * (2 ** attempt)
+                    print(f"  ⚠ retriable error (attempt {attempt + 1}/{max_retries + 1}). "
+                          f"Waiting {wait}s before retry... ({type(e).__name__})")
+                    time.sleep(wait)
+                else:
+                    print(f"  ✗ retriable error — all {max_retries + 1} attempts exhausted.")
+                    raise
+            else:
+                # Non-rate-limit errors — don't retry, surface immediately
+                raise
 
     raise last_exception  # Should not reach here, but safety net

@@ -6,7 +6,7 @@ This is NOT validation yet — just entity extraction.
 """
 import sys
 import io
-import google.generativeai as genai
+from google import genai
 import json
 import os
 import time
@@ -15,8 +15,8 @@ import time
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
-genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
-extract_model = genai.GenerativeModel('gemini-2.5-flash-lite-preview-06-17')
+_client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
+EXTRACT_MODEL = 'gemini-2.5-flash-lite'
 
 from .gemini_retry import call_with_retry
 
@@ -41,15 +41,18 @@ and leave other fields as empty arrays / null.
 """
 
 
-def extract_entities(article):
+def extract_entities(article, debug_raw=False):
     try:
         prompt = EXTRACTION_PROMPT.format(
             source_name=article.get('source_name', ''),
             title=article.get('title', ''),
             text=article.get('text', '')[:2000]
         )
-        response = call_with_retry(extract_model, prompt)
-        text = clean_json(response.text)
+        response = call_with_retry(_client, EXTRACT_MODEL, prompt)
+        raw_text = response.text
+        if debug_raw:
+            print(f"  L2 RAW RESPONSE: {repr(raw_text[:500])}")
+        text = clean_json(raw_text)
         result = json.loads(text)
 
         if not result.get('mentions_problem'):
@@ -57,7 +60,8 @@ def extract_entities(article):
 
         article.update(result)
         return article
-    except Exception:
+    except Exception as e:
+        print(f"  L2 ERROR on article '{article.get('title', '')[:50]}': {repr(e)}")
         return None
 
 
@@ -81,7 +85,8 @@ def run_extraction(articles):
             time.sleep(15)
         safe_title = a.get('title', '')[:50].encode('ascii', errors='replace').decode('ascii')
         print(f"  L2 extracting {i+1}/{len(articles)}: {safe_title}")
-        result = extract_entities(a)
+        debug_raw = (i < 5)  # Print raw response for first 5 articles
+        result = extract_entities(a, debug_raw=debug_raw)
         if result:
             extracted.append(result)
         time.sleep(2.5)  # ~24 calls/min, under 30 RPM Flash-Lite limit

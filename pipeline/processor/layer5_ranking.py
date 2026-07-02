@@ -10,7 +10,7 @@ a ranking system that consistently surfaces what matters.
 """
 import sys
 import io
-import google.generativeai as genai
+from google import genai
 import json
 import os
 import time
@@ -19,8 +19,8 @@ import time
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
-genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
-rank_model = genai.GenerativeModel('gemini-2.5-flash-lite-preview-06-17')
+_client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
+RANK_MODEL = 'gemini-2.5-flash-lite'
 
 from .gemini_retry import call_with_retry
 
@@ -60,7 +60,7 @@ def score_brief(brief):
             existing_attempts=brief.get('existing_attempts', ''),
             severity=brief.get('severity_indicator', '')
         )
-        response = call_with_retry(rank_model, prompt)
+        response = call_with_retry(_client, RANK_MODEL, prompt)
         text = response.text.strip()
         if '```' in text:
             for p in text.split('```'):
@@ -82,7 +82,7 @@ def score_brief(brief):
         brief.update(scores)
         return brief
     except Exception as e:
-        print(f"  Ranking error: {e}")
+        print(f"  L5 ERROR on brief '{brief.get('title', '')[:50]}': {repr(e)}")
         # Default scores if ranking fails — don't drop the brief
         brief.update({
             'urgency_score': 5, 'confidence_score': 5,
