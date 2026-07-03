@@ -1,7 +1,7 @@
 """
 Layer 2: AI Extraction
 Pulls structured entities from raw article text.
-Uses Gemini Flash-Lite — cheap, fast, high volume.
+Uses gemini-3.1-flash-lite — 500 RPD on free tier, only viable option.
 This is NOT validation yet — just entity extraction.
 """
 import sys
@@ -16,7 +16,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
 _client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
-EXTRACT_MODEL = 'gemini-2.0-flash-lite'
+EXTRACT_MODEL = 'gemini-3.1-flash-lite'
 
 from .gemini_retry import call_with_retry
 

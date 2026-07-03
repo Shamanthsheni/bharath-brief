@@ -20,7 +20,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
 _client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
-RANK_MODEL = 'gemini-2.0-flash-lite'
+RANK_MODEL = 'gemini-3.1-flash-lite'
 
 from .gemini_retry import call_with_retry
 

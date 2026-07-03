@@ -2,7 +2,8 @@
 Layer 4: AI Enrichment
 Adds full context to validated problems — state, affected population,
 validation steps, who to talk to. This is where the brief gets its
-actionable substance. Uses Gemini Flash (better quality, lower quota).
+actionable substance. Uses gemini-3.1-flash-lite (only model with
+meaningful quota on this free-tier key: 500 RPD).
 """
 import sys
 import io
@@ -18,7 +19,7 @@ if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 
 _client = genai.Client(api_key=os.getenv('GEMINI_API_KEY'))
-ENRICH_MODEL = 'gemini-2.5-flash'
+ENRICH_MODEL = 'gemini-3.1-flash-lite'
 
 from .gemini_retry import call_with_retry
 

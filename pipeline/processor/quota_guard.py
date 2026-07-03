@@ -10,8 +10,8 @@ This is NOT persistent across runs (daily quota resets at midnight PT anyway).
 It's a safety net within a single pipeline execution.
 """
 
-# Conservative cap: leave 20% headroom below the 1,500 RPD limit
-DAILY_CAP = 1200
+# Conservative cap: 80% of the 500 RPD limit for gemini-3.1-flash-lite on this key
+DAILY_CAP = 400
 
 _calls_made = 0
 _calls_failed = 0
