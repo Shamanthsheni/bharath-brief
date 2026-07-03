@@ -110,6 +110,8 @@ def enrich_problem(signal):
             brief['tam_source'] = None
 
         return brief
+    except RuntimeError:
+        raise  # Quota guard — let run_enrichment handle it
     except Exception as e:
         print(f"  L4 ERROR on signal '{signal.get('title', '')[:50]}': {repr(e)}")
         return None
@@ -139,7 +141,11 @@ def run_enrichment(validated_signals):
     for i, signal in enumerate(validated_signals):
         safe_title = signal.get('title', '')[:50].encode('ascii', errors='replace').decode('ascii')
         print(f"  L4 enriching {i+1}/{len(validated_signals)}: {safe_title}")
-        brief = enrich_problem(signal)
+        try:
+            brief = enrich_problem(signal)
+        except RuntimeError as e:
+            print(f"  L4 STOPPED: {e}")
+            break  # Quota hit — stop looping, return what we have
         if brief:
             briefs.append(brief)
         time.sleep(5)  # ~12 calls/min, under 10-15 RPM Flash limit

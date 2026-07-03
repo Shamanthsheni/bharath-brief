@@ -78,6 +78,8 @@ def validate_signal(article):
             article['severity_indicator'] = result.get('severity_indicator', 'medium')
             return article
         return None
+    except RuntimeError:
+        raise  # Quota guard — let run_validation handle it
     except Exception as e:
         print(f"  L3 ERROR on article '{article.get('title', '')[:50]}': {repr(e)}")
         return None
@@ -104,7 +106,12 @@ def run_validation(extracted_articles):
         safe_title = a.get('title', '')[:50].encode('ascii', errors='replace').decode('ascii')
         print(f"  L3 validating {i+1}/{len(extracted_articles)}: {safe_title}")
 
-        result = validate_signal(a)
+        result = None
+        try:
+            result = validate_signal(a)
+        except RuntimeError as e:
+            print(f"  L3 STOPPED: {e}")
+            break  # Quota hit — stop looping, return what we have
         if not result:
             continue
 

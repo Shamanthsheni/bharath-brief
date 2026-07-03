@@ -60,6 +60,8 @@ def extract_entities(article, debug_raw=False):
 
         article.update(result)
         return article
+    except RuntimeError:
+        raise  # Quota guard — let run_extraction handle it
     except Exception as e:
         print(f"  L2 ERROR on article '{article.get('title', '')[:50]}': {repr(e)}")
         return None
@@ -86,7 +88,11 @@ def run_extraction(articles):
         safe_title = a.get('title', '')[:50].encode('ascii', errors='replace').decode('ascii')
         print(f"  L2 extracting {i+1}/{len(articles)}: {safe_title}")
         debug_raw = (i < 5)  # Print raw response for first 5 articles
-        result = extract_entities(a, debug_raw=debug_raw)
+        try:
+            result = extract_entities(a, debug_raw=debug_raw)
+        except RuntimeError as e:
+            print(f"  L2 STOPPED: {e}")
+            break  # Quota hit — stop looping, return what we have
         if result:
             extracted.append(result)
         time.sleep(2.5)  # ~24 calls/min, under 30 RPM Flash-Lite limit

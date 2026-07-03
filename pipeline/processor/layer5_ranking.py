@@ -81,6 +81,8 @@ def score_brief(brief):
 
         brief.update(scores)
         return brief
+    except RuntimeError:
+        raise  # Quota guard — let run_ranking handle it
     except Exception as e:
         print(f"  L5 ERROR on brief '{brief.get('title', '')[:50]}': {repr(e)}")
         # Default scores if ranking fails — don't drop the brief
@@ -109,7 +111,11 @@ def run_ranking(briefs, top_n=30):
     for i, b in enumerate(briefs):
         safe_title = b.get('title', '')[:50].encode('ascii', errors='replace').decode('ascii')
         print(f"  L5 ranking {i+1}/{len(briefs)}: {safe_title}")
-        scored.append(score_brief(b))
+        try:
+            scored.append(score_brief(b))
+        except RuntimeError as e:
+            print(f"  L5 STOPPED: {e}")
+            break  # Quota hit — rank what we have
         time.sleep(2.5)  # ~24 calls/min, under 30 RPM Flash-Lite limit
 
     for b in scored:
