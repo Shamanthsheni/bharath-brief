@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { UrgencyMeter } from '@/components/ui/UrgencyMeter';
@@ -15,6 +15,7 @@ export default function AdminPage() {
   const [stats, setStats] = useState({ drafts: 0, published: 0, bySector: {} as Record<string, number> });
   const [loading, setLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [publishingGroups, setPublishingGroups] = useState<Record<string, boolean>>({});
 
   // Check sessionStorage on mount
   useEffect(() => {
@@ -35,10 +36,6 @@ export default function AdminPage() {
     setLoading(true);
     try {
       const adminPw = pw || getPassword();
-      // Fetch drafts via admin — we'll use supabase directly from API
-      const res = await fetch('/api/briefs?status=draft&limit=50');
-      // Note: We'll handle this via a custom endpoint. For now, let's use a workaround.
-      // Actually let's fetch from the admin perspective
       const draftRes = await fetch(`/api/admin/drafts`, {
         headers: { 'Authorization': `Bearer ${adminPw}` },
       });
@@ -102,17 +99,103 @@ export default function AdminPage() {
     }
   };
 
-  // Keyboard shortcuts
+  // Publish all drafts in a specific date group
+  const handlePublishAll = async (dateStr: string, briefsToPublish: Brief[]) => {
+    setPublishingGroups((prev) => ({ ...prev, [dateStr]: true }));
+    try {
+      const results = await Promise.all(
+        briefsToPublish.map(async (brief) => {
+          try {
+            const res = await fetch('/api/admin/publish', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${getPassword()}`,
+              },
+              body: JSON.stringify({ id: brief.id }),
+            });
+            return { id: brief.id, ok: res.ok };
+          } catch (err) {
+            console.error(`Failed to publish brief ${brief.id}:`, err);
+            return { id: brief.id, ok: false };
+          }
+        })
+      );
+
+      const successfulIds = results.filter((r) => r.ok).map((r) => r.id);
+
+      if (successfulIds.length > 0) {
+        setDrafts((prev) => prev.filter((d) => !successfulIds.includes(d.id)));
+        setStats((s) => ({
+          ...s,
+          drafts: s.drafts - successfulIds.length,
+          published: s.published + successfulIds.length,
+        }));
+      }
+    } catch (err) {
+      console.error('Publish all error:', err);
+    } finally {
+      setPublishingGroups((prev) => ({ ...prev, [dateStr]: false }));
+    }
+  };
+
+  // Sort and group briefs
+  const sortedDrafts = useMemo(() => {
+    return [...drafts].sort((a, b) => {
+      const dateA = a.created_at ? a.created_at.split('T')[0] : '';
+      const dateB = b.created_at ? b.created_at.split('T')[0] : '';
+
+      if (dateA !== dateB) {
+        return dateB.localeCompare(dateA); // Date descending
+      }
+
+      // Within each date group, sort by rank_score descending
+      const rankA = a.rank_score ?? 0;
+      const rankB = b.rank_score ?? 0;
+      return rankB - rankA;
+    });
+  }, [drafts]);
+
+  const groupedDrafts = useMemo(() => {
+    const groups: { dateStr: string; displayDate: string; briefs: Brief[] }[] = [];
+    sortedDrafts.forEach((brief) => {
+      const dateKey = brief.created_at ? brief.created_at.split('T')[0] : 'unknown';
+      let displayDate = 'Unknown Date';
+      if (dateKey !== 'unknown') {
+        try {
+          const dateObj = new Date(brief.created_at);
+          displayDate = dateObj.toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'UTC',
+          });
+        } catch {
+          displayDate = 'Unknown Date';
+        }
+      }
+
+      let group = groups.find((g) => g.dateStr === dateKey);
+      if (!group) {
+        group = { dateStr: dateKey, displayDate, briefs: [] };
+        groups.push(group);
+      }
+      group.briefs.push(brief);
+    });
+    return groups;
+  }, [sortedDrafts]);
+
+  // Keyboard shortcuts (synced to the first visible card in sortedDrafts)
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (!authenticated || drafts.length === 0) return;
+      if (!authenticated || sortedDrafts.length === 0) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-      if (e.key === 'p' || e.key === 'P') handlePublish(drafts[0]);
-      if (e.key === 'r' || e.key === 'R') handleReject(drafts[0]);
+      if (e.key === 'p' || e.key === 'P') handlePublish(sortedDrafts[0]);
+      if (e.key === 'r' || e.key === 'R') handleReject(sortedDrafts[0]);
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [authenticated, drafts]);
+  }, [authenticated, sortedDrafts]);
 
   // Login form
   if (!authenticated) {
@@ -156,7 +239,7 @@ export default function AdminPage() {
 
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Left: Draft Queue (60%) */}
-        <div className="lg:w-[60%] space-y-4">
+        <div className="lg:w-[60%] space-y-8">
           <h2 className="text-sm font-semibold text-ink-500 uppercase tracking-wider">
             Draft Queue ({drafts.length})
           </h2>
@@ -181,91 +264,120 @@ export default function AdminPage() {
             </div>
           )}
 
-          {drafts.map((brief) => {
-            const sectorConfig = SECTOR_CONFIG[brief.sector as Sector];
-            return (
-              <div key={brief.id} className="rounded-xl border border-border bg-surface p-6 hover:shadow-md transition-shadow">
-                {/* Header */}
-                <div className="flex items-center gap-2 mb-3">
-                  <Badge sector={brief.sector as Sector} size="sm" />
-                  <span className="text-xs text-ink-500">{brief.state}</span>
-                  {(brief.fused_source_count ?? 1) > 1 && (
-                    <span className="text-xs font-bold px-1.5 py-0.5 rounded-full bg-brand-light text-brand">
-                      {brief.fused_source_count} sources
-                    </span>
-                  )}
-                  <span className="ml-auto text-xs font-bold"
-                    style={{ color: 'var(--brand)' }}>
-                    Rank: {brief.rank_score?.toFixed(1) ?? '—'}
+          {!loading && groupedDrafts.map((group) => (
+            <div key={group.dateStr} className="space-y-4">
+              {/* Sticky Date Section Header */}
+              <div className="sticky top-16 z-10 bg-background/95 backdrop-blur-md py-3 border-b border-border flex items-center justify-between">
+                <div className="flex items-center gap-4 flex-grow mr-4">
+                  <span className="text-base font-bold text-ink-900 whitespace-nowrap">
+                    {group.displayDate}
+                  </span>
+                  <div className="h-[1px] bg-border flex-grow" />
+                  <span className="text-xs text-ink-500 font-semibold whitespace-nowrap bg-ink-100 px-2 py-0.5 rounded-full">
+                    {group.briefs.length} drafts
                   </span>
                 </div>
-
-                {/* Title */}
-                <h3 className="text-lg font-bold mb-2" style={{ fontFamily: 'var(--font-display)' }}>
-                  {brief.title}
-                </h3>
-
-                {/* 5 Intelligence Scores */}
-                <div className="grid grid-cols-5 gap-1.5 mb-3 p-2 rounded-lg bg-surface-2">
-                  {[
-                    { label: 'Urgency', val: brief.urgency_score, color: 'var(--urgency-high)' },
-                    { label: 'Confidence', val: brief.confidence_score, color: 'var(--brand)' },
-                    { label: 'Novelty', val: brief.novelty_score, color: 'var(--accent)' },
-                    { label: 'Signals', val: brief.signal_count, color: 'var(--agri)' },
-                    { label: 'Gap', val: brief.solution_gap_score, color: 'var(--finance)' },
-                  ].map((s) => (
-                    <div key={s.label} className="text-center">
-                      <div className="text-sm font-bold" style={{ color: s.color }}>{s.val ?? '—'}</div>
-                      <div className="text-[9px] text-ink-400 uppercase tracking-wider">{s.label}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Problem statement */}
-                <p className="text-sm text-ink-500 mb-3 leading-relaxed">
-                  {brief.problem_statement}
-                </p>
-
-                {/* TAM */}
-                {brief.tam_formula && (
-                  <p className="text-xs text-ink-400 mb-3 p-2 bg-surface-2 rounded" style={{ fontFamily: 'var(--font-mono)' }}>
-                    {brief.tam_formula}
-                  </p>
-                )}
-
-                {/* Source link */}
-                {brief.source_url && (
-                  <a href={brief.source_url} target="_blank" rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-brand hover:underline mb-4">
-                    <ExternalLink className="h-3 w-3" /> View source
-                  </a>
-                )}
-
-                {/* Actions */}
-                <div className="flex items-center gap-3 pt-4 border-t border-border">
-                  <Button
-                    size="sm"
-                    onClick={() => handlePublish(brief)}
-                    loading={actionLoading === brief.id}
-                    className="bg-agri hover:bg-agri/90 text-white"
-                  >
-                    <Check className="h-3.5 w-3.5" /> Publish
-                  </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    onClick={() => handleReject(brief)}
-                    loading={actionLoading === brief.id}
-                  >
-                    <X className="h-3.5 w-3.5" /> Reject
-                  </Button>
-                  <span className="text-[10px] text-ink-400 ml-auto">
-                    Press P to publish · R to reject
-                  </span>
-                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handlePublishAll(group.dateStr, group.briefs)}
+                  loading={publishingGroups[group.dateStr]}
+                  className="border-agri text-agri hover:bg-agri hover:text-white transition-colors py-1 px-3 text-xs h-8"
+                >
+                  Publish All
+                </Button>
               </div>
-            );
-          })}
+
+              {/* Brief Cards for this group */}
+              <div className="space-y-4">
+                {group.briefs.map((brief) => {
+                  const sectorConfig = SECTOR_CONFIG[brief.sector as Sector];
+                  return (
+                    <div key={brief.id} className="rounded-xl border border-border bg-surface p-6 hover:shadow-md transition-shadow">
+                      {/* Header */}
+                      <div className="flex items-center gap-2 mb-3">
+                        <Badge sector={brief.sector as Sector} size="sm" />
+                        <span className="text-xs text-ink-500">{brief.state}</span>
+                        {(brief.fused_source_count ?? 1) > 1 && (
+                          <span className="text-xs font-bold px-1.5 py-0.5 rounded-full bg-brand-light text-brand">
+                            {brief.fused_source_count} sources
+                          </span>
+                        )}
+                        <span className="ml-auto text-xs font-bold"
+                          style={{ color: 'var(--brand)' }}>
+                          Rank: {brief.rank_score?.toFixed(1) ?? '—'}
+                        </span>
+                      </div>
+
+                      {/* Title */}
+                      <h3 className="text-lg font-bold mb-2" style={{ fontFamily: 'var(--font-display)' }}>
+                        {brief.title}
+                      </h3>
+
+                      {/* 5 Intelligence Scores */}
+                      <div className="grid grid-cols-5 gap-1.5 mb-3 p-2 rounded-lg bg-surface-2">
+                        {[
+                          { label: 'Urgency', val: brief.urgency_score, color: 'var(--urgency-high)' },
+                          { label: 'Confidence', val: brief.confidence_score, color: 'var(--brand)' },
+                          { label: 'Novelty', val: brief.novelty_score, color: 'var(--accent)' },
+                          { label: 'Signals', val: brief.signal_count, color: 'var(--agri)' },
+                          { label: 'Gap', val: brief.solution_gap_score, color: 'var(--finance)' },
+                        ].map((s) => (
+                          <div key={s.label} className="text-center">
+                            <div className="text-sm font-bold" style={{ color: s.color }}>{s.val ?? '—'}</div>
+                            <div className="text-[9px] text-ink-400 uppercase tracking-wider">{s.label}</div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Problem statement */}
+                      <p className="text-sm text-ink-500 mb-3 leading-relaxed">
+                        {brief.problem_statement}
+                      </p>
+
+                      {/* TAM */}
+                      {brief.tam_formula && (
+                        <p className="text-xs text-ink-400 mb-3 p-2 bg-surface-2 rounded" style={{ fontFamily: 'var(--font-mono)' }}>
+                          {brief.tam_formula}
+                        </p>
+                      )}
+
+                      {/* Source link */}
+                      {brief.source_url && (
+                        <a href={brief.source_url} target="_blank" rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-brand hover:underline mb-4">
+                          <ExternalLink className="h-3 w-3" /> View source
+                        </a>
+                      )}
+
+                      {/* Actions */}
+                      <div className="flex items-center gap-3 pt-4 border-t border-border">
+                        <Button
+                          size="sm"
+                          onClick={() => handlePublish(brief)}
+                          loading={actionLoading === brief.id}
+                          className="bg-agri hover:bg-agri/90 text-white"
+                        >
+                          <Check className="h-3.5 w-3.5" /> Publish
+                        </Button>
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          onClick={() => handleReject(brief)}
+                          loading={actionLoading === brief.id}
+                        >
+                          <X className="h-3.5 w-3.5" /> Reject
+                        </Button>
+                        <span className="text-[10px] text-ink-400 ml-auto">
+                          Press P to publish · R to reject
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Right: Stats (40%) */}

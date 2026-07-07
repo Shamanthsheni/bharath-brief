@@ -10,6 +10,7 @@ const navLinks = [
   { href: '/briefs', label: 'Problems' },
   { href: '/api-docs', label: 'API' },
   { href: '/about', label: 'About' },
+  { href: '/admin', label: 'Admin Login' },
 ];
 
 export function Nav() {
