@@ -29,6 +29,11 @@ INDIA_THEMES = [
 ]
 
 
+HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+}
+
+
 def scrape_gdelt():
     signals = []
     seen_urls = set()
@@ -44,8 +49,10 @@ def scrape_gdelt():
                 'sort': 'hybridrel',
             }
 
-            response = requests.get(GDELT_API, params=params, timeout=15)
+            response = requests.get(GDELT_API, params=params, headers=HEADERS, timeout=15)
             if response.status_code != 200:
+                print(f"GDELT returned status code {response.status_code} for query: {query}")
+                time.sleep(5)
                 continue
 
             data = response.json()
@@ -68,10 +75,11 @@ def scrape_gdelt():
                     'score': 0
                 })
 
-            time.sleep(1)
+            time.sleep(5)
 
         except Exception as e:
             print(f"GDELT error for '{query}': {e}")
+            time.sleep(5)
 
     print(f"GDELT: {len(signals)} signals")
     return signals
@@ -91,7 +99,7 @@ def scrape_gdelt_themes():
                 'timespan': '1d',
                 'sort': 'hybridrel',
             }
-            response = requests.get(GDELT_API, params=params, timeout=15)
+            response = requests.get(GDELT_API, params=params, headers=HEADERS, timeout=15)
             if response.status_code == 200:
                 data = response.json()
                 for article in data.get('articles', []):
@@ -105,8 +113,11 @@ def scrape_gdelt_themes():
                         'query': theme,
                         'score': 0
                     })
-            time.sleep(1)
+            else:
+                print(f"GDELT theme returned status code {response.status_code} for theme: {theme}")
+            time.sleep(5)
         except Exception as e:
             print(f"GDELT theme error {theme}: {e}")
+            time.sleep(5)
 
     return signals

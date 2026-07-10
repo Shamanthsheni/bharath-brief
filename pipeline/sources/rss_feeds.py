@@ -5,6 +5,8 @@ All free, no approval, high quality signals.
 import feedparser
 from datetime import datetime
 import time
+import requests
+
 
 RSS_SOURCES = [
     ('IndiaSpend', 'https://www.indiaspend.com/feed/', 'high'),
@@ -36,9 +38,17 @@ def scrape_rss_feeds():
     signals = []
     seen_urls = set()
 
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+    }
+
     for source_name, feed_url, priority in RSS_SOURCES:
         try:
-            feed = feedparser.parse(feed_url)
+            res = requests.get(feed_url, headers=headers, timeout=15)
+            if res.status_code != 200:
+                print(f"RSS Feed {source_name} returned status code {res.status_code}")
+                continue
+            feed = feedparser.parse(res.text)
             limit = 20 if priority == 'high' else 10
 
             for entry in feed.entries[:limit]:

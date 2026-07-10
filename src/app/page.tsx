@@ -187,7 +187,7 @@ export default async function HomePage() {
       </section>
 
       {/* API CTA */}
-      <section className="py-16">
+      <section className="pt-16 pb-8">
         <div className="mx-auto max-w-3xl px-4 text-center">
           <h2
             className="text-2xl sm:text-3xl font-bold mb-4"
