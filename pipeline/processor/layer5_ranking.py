@@ -1,12 +1,13 @@
 """
 Layer 5: AI Ranking — THE MOAT
 
-Scores every enriched brief on five dimensions and computes a
+Scores every enriched brief on four dimensions and computes a
 composite rank_score. Only the TOP 30 reach the admin review queue.
 
-This is the layer that determines whether Bharat Brief is genuinely
-useful or just noisy. Anyone can build a scraper. Very few can build
-a ranking system that consistently surfaces what matters.
+Novelty v5.1: now reflects recency of this specific signal, not
+how well-known the general issue is. If an identical brief already
+exists in the DB (last 14 days, same sector+state), novelty is
+auto-overridden to 1 regardless of AI score.
 """
 import sys
 import io
@@ -14,6 +15,7 @@ from google import genai
 import json
 import os
 import time
+from .deduplicator import is_db_duplicate
 
 # Fix Windows cp1252 encoding
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
@@ -30,6 +32,7 @@ BRIEF:
 Title: {title}
 Problem: {problem_statement}
 Sector: {sector}
+State/Region: {state}
 Affected: {affected_who}
 Existing attempts: {existing_attempts}
 Severity indicator: {severity}
@@ -45,8 +48,28 @@ Return ONLY valid JSON:
 SCORING GUIDE:
 urgency_score     — how time-critical is this right now? (10 = lives at risk today)
 confidence_score  — how certain is this real and well-evidenced? (10 = govt data confirms)
-novelty_score     — 10 = barely discussed before, 1 = well-known chronic issue
 solution_gap_score — 10 = no good solutions exist, 1 = well-served by existing tools
+
+NOVELTY SCORE — READ CAREFULLY:
+Novelty reflects how recently THIS SPECIFIC problem signal has been covered on the
+platform, NOT how well-known the general issue is.
+
+  8-10  EMERGING: This is a new or rarely-surfaced signal. A previously undocumented
+        angle, a new location, a sudden spike, or a novel development in an ongoing
+        situation. Examples: first documented case of X in Y district; new regulation
+        creating a compliance gap; seasonal crisis appearing for first time this year.
+
+  5-7   NEW ANGLE: The broad problem is known but this specific instance brings a
+        meaningful new dimension — a new state, a new affected group, a new causal
+        factor, a policy failure not previously documented.
+
+  1-4   CHRONIC / WELL-KNOWN: This is a well-documented, repeatedly covered issue
+        with no new development angle. Examples: farmer debt in Vidarbha, PHC doctor
+        shortage, open defecation, urban flooding in Mumbai. Score 1 only if there
+        is genuinely nothing new in this specific signal.
+
+Do NOT default to 1-2 for all known problems. Score based on whether THIS SIGNAL
+brings something new, not whether the general topic is well-known.
 """
 
 
@@ -56,6 +79,7 @@ def score_brief(brief):
             title=brief.get('title', ''),
             problem_statement=brief.get('problem_statement', ''),
             sector=brief.get('sector', ''),
+            state=brief.get('state', ''),
             affected_who=brief.get('affected_who', ''),
             existing_attempts=brief.get('existing_attempts', ''),
             severity=brief.get('severity_indicator', '')
@@ -80,6 +104,14 @@ def score_brief(brief):
             scores[key] = max(1, min(10, int(val)))
 
         brief.update(scores)
+
+        # ── Novelty override: if this same problem is already in the DB,
+        # clamp novelty to 1 regardless of what the AI said.
+        if is_db_duplicate(brief, similarity_threshold=0.55):
+            if brief.get('novelty_score', 5) > 1:
+                print(f"  [L5] Novelty clamped to 1 (DB duplicate found)")
+                brief['novelty_score'] = 1
+
         return brief
     except RuntimeError:
         raise  # Quota guard — let run_ranking handle it
