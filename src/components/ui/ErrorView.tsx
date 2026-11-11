@@ -20,7 +20,6 @@ interface ErrorViewProps {
 
 export function ErrorView({
   code,
-  label = 'BHARAT BRIEF / SYSTEM MESSAGE',
   heading,
   description,
   primaryAction,
@@ -167,13 +166,7 @@ export function ErrorView({
   return (
     <div className="min-h-[72vh] flex items-center justify-center px-4 sm:px-6 py-16 sm:py-24">
       <div className="w-full max-w-xl mx-auto text-center">
-        {/* 1. Small uppercase label */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8E2D8] bg-white text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] mb-6">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#31577D]" />
-          <span>{label}</span>
-        </div>
-
-        {/* 2. Large lightweight error code (if present) */}
+        {/* Large lightweight error code (if present) */}
         {code && (
           <div
             className="text-7xl sm:text-8xl lg:text-9xl font-extralight tracking-tight text-[#20252B]/15 leading-none select-none mb-3"
@@ -186,7 +179,7 @@ export function ErrorView({
         {/* Visual Line Graphic */}
         {renderVisual()}
 
-        {/* 3. Clear editorial-style heading */}
+        {/* Clear editorial-style heading */}
         <h1
           className="text-2xl sm:text-3xl lg:text-4xl font-medium text-[#20252B] tracking-tight leading-snug mb-3.5 max-w-lg mx-auto"
           style={{ fontFamily: 'var(--font-manrope), sans-serif' }}
@@ -194,21 +187,15 @@ export function ErrorView({
           {heading}
         </h1>
 
-        {/* 4. Short explanation */}
+        {/* Short explanation */}
         <p className="text-sm sm:text-base text-[#777D83] leading-relaxed max-w-md mx-auto mb-8 font-normal">
           {description}
         </p>
 
-        {/* 5 & 6. Primary and secondary actions */}
+        {/* Primary and secondary actions */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           {renderButton(primaryAction, true)}
           {secondaryAction && renderButton(secondaryAction, false)}
-        </div>
-
-        {/* Subtle reassuring footline */}
-        <div className="mt-12 pt-8 border-t border-[#E8E2D8]/70 flex items-center justify-center gap-2 text-xs text-[#777D83]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#426B55]" />
-          <span>Bharat Brief Intelligence Platform · Status: Verified</span>
         </div>
       </div>
     </div>

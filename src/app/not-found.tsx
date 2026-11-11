@@ -10,7 +10,6 @@ export default function NotFound() {
   return (
     <ErrorView
       code="404"
-      label="BHARAT BRIEF / SYSTEM MESSAGE"
       heading="This page couldn't be found."
       description="The page you're looking for may have moved, been removed, or never existed."
       visualType="404"

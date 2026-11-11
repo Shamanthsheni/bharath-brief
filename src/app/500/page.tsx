@@ -10,7 +10,6 @@ export default function ServerErrorPage() {
   return (
     <ErrorView
       code="500"
-      label="BHARAT BRIEF / SYSTEM MESSAGE"
       heading="Something went wrong on our end."
       description="We encountered an unexpected problem while processing your request. Please try again shortly."
       visualType="500"

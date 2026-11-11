@@ -12,7 +12,6 @@ export default function ServiceUnavailablePage() {
   return (
     <ErrorView
       code="503"
-      label="BHARAT BRIEF / SERVICE STATUS"
       heading="We're temporarily unavailable."
       description="Bharat Brief is currently unable to process your request. Please try again in a little while."
       visualType="503"

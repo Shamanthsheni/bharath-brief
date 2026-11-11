@@ -22,12 +22,6 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
       <body className="min-h-full flex flex-col font-sans bg-[#FAF8F5] text-[#20252B]">
         <main className="flex-1 min-h-[80vh] flex items-center justify-center px-4 sm:px-6 py-16">
           <div className="w-full max-w-xl mx-auto text-center">
-            {/* Small system label */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#E8E2D8] bg-white text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#B91C1C]" />
-              <span>BHARAT BRIEF / SYSTEM RECOVERY</span>
-            </div>
-
             {/* Subtle interrupted line graphic */}
             <div className="relative w-36 h-16 mx-auto mb-6 flex items-center justify-center">
               <svg
@@ -73,12 +67,6 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
                 <Compass className="h-4 w-4" />
                 <span>Explore Briefs</span>
               </Link>
-            </div>
-
-            {/* Footline */}
-            <div className="mt-12 pt-8 border-t border-[#E8E2D8]/70 flex items-center justify-center gap-2 text-xs text-[#777D83]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#31577D]" />
-              <span>Bharat Brief Platform Boundary Safety Shield</span>
             </div>
           </div>
         </main>

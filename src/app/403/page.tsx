@@ -14,7 +14,6 @@ export default function AccessDeniedPage() {
   return (
     <ErrorView
       code="403"
-      label="BHARAT BRIEF / ACCESS CONTROL"
       heading="You don't have access to this page."
       description="This resource is restricted or you don't have the required permissions to access it."
       visualType="403"
