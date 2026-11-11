@@ -392,16 +392,16 @@ export default async function HomePage() {
 
       {/* ── CLOSING CALL TO ACTION ── */}
       <section
-        className="py-24 sm:py-32 relative overflow-hidden"
-        style={{ backgroundColor: '#131F2E', color: '#F5F0E7' }}
+        className="py-24 sm:py-32 relative overflow-hidden bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: "url('/section_bg.png')",
+          backgroundColor: '#131F2E',
+          color: '#F5F0E7',
+        }}
       >
-        {/* Subtle Ambient Radial Lighting */}
+        {/* Subtle Ambient Overlay for enhanced readability */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 50% 30%, rgba(216, 198, 172, 0.3) 0%, transparent 65%)',
-          }}
+          className="pointer-events-none absolute inset-0 bg-[#131F2E]/40"
         />
 
         <div className="relative z-10 mx-auto max-w-4xl px-6 lg:px-12 text-center flex flex-col items-center">
