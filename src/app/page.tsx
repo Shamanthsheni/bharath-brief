@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { HeroSection } from '@/components/HeroSection';
+import { SectorCard, type SectorItem } from '@/components/SectorCard';
 import { formatTAM } from '@/lib/utils';
 import type { Brief, BriefStatsResponse } from '@/lib/types';
 import Link from 'next/link';
@@ -7,17 +8,17 @@ import { ArrowRight } from 'lucide-react';
 
 export const revalidate = 3600;
 
-const DISPLAY_SECTORS = [
-  { key: 'health', name: 'Health', desc: 'Primary care, diagnostic deficits, maternal health' },
-  { key: 'agri', name: 'Agriculture', desc: 'Soil salinity, post-harvest loss, cold storage' },
-  { key: 'finance', name: 'Finance', desc: 'MSME working capital, rural credit, insurance' },
-  { key: 'education', name: 'Education', desc: 'STEM readiness, vocational skills, rural schools' },
-  { key: 'infra', name: 'Infrastructure', desc: 'Municipal sanitation, grid power, road logistics' },
-  { key: 'msme', name: 'MSME', desc: 'Industrial compliance, artisan clusters, exports' },
-  { key: 'climate', name: 'Climate', desc: 'AQI mitigation, flood resilience, hill ecology' },
-  { key: 'women', name: 'Women', desc: 'Nutrition monitoring, self-help groups, child care' },
-  { key: 'transport', name: 'Transport', desc: 'Periphery transit, freight corridors, EV charging' },
-  { key: 'water', name: 'Water', desc: 'Groundwater depletion, canal tail-ends, desilting' },
+const DISPLAY_SECTORS: SectorItem[] = [
+  { key: 'health', name: 'Health', desc: 'Primary care, diagnostic deficits, maternal health', image: '/images/sector-hover/health.png' },
+  { key: 'agri', name: 'Agriculture', desc: 'Soil salinity, post-harvest loss, cold storage', image: '/images/sector-hover/agriculture.png' },
+  { key: 'finance', name: 'Finance', desc: 'MSME working capital, rural credit, insurance', image: '/images/sector-hover/finance.png' },
+  { key: 'education', name: 'Education', desc: 'STEM readiness, vocational skills, rural schools', image: '/images/sector-hover/education.png' },
+  { key: 'infra', name: 'Infrastructure', desc: 'Municipal sanitation, grid power, road logistics', image: '/images/sector-hover/infrastructure.png' },
+  { key: 'msme', name: 'MSME', desc: 'Industrial compliance, artisan clusters, exports', image: '/images/sector-hover/msme.png' },
+  { key: 'climate', name: 'Climate', desc: 'AQI mitigation, flood resilience, hill ecology', image: '/images/sector-hover/climate.png' },
+  { key: 'women', name: 'Women', desc: 'Nutrition monitoring, self-help groups, child care', image: '/images/sector-hover/women.png' },
+  { key: 'transport', name: 'Transport', desc: 'Periphery transit, freight corridors, EV charging', image: '/images/sector-hover/transport.png' },
+  { key: 'water', name: 'Water', desc: 'Groundwater depletion, canal tail-ends, desilting', image: '/images/sector-hover/water.png' },
 ];
 
 async function getStats(): Promise<BriefStatsResponse> {
@@ -308,41 +309,17 @@ export default async function HomePage() {
             </p>
           </div>
 
-          {/* Area A: Explore by Sector (Clean Typographic Grid) */}
+          {/* Area A: Explore by Sector (Clean Typographic Grid with Cursor-Origin Reveal) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border-t border-l border-[#E8E2D8]">
             {DISPLAY_SECTORS.map((sector, idx) => {
               const count = (stats.by_sector as Record<string, number>)[sector.key] || 0;
-              const formattedIndex = String(idx + 1).padStart(2, '0');
-
               return (
-                <Link
+                <SectorCard
                   key={sector.key}
-                  href={`/briefs?sector=${sector.key}`}
-                  className="p-6 sm:p-7 border-b border-r border-[#E8E2D8] bg-white/70 hover:bg-white transition-all duration-200 group flex flex-col justify-between min-h-[170px]"
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[11px] font-mono text-[#777D83]/80 group-hover:text-[#31577D] transition-colors">
-                      {formattedIndex}
-                    </span>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#777D83] opacity-0 group-hover:opacity-100 transform -translate-x-1 group-hover:translate-x-0 transition-all text-[#31577D]" />
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg font-medium text-[#20252B] group-hover:text-[#31577D] transition-colors mb-1 tracking-tight">
-                      {sector.name}
-                    </h3>
-                    <p className="text-xs text-[#777D83] line-clamp-1 font-normal leading-normal">
-                      {sector.desc}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-[#E8E2D8]/50 flex items-center justify-between text-xs font-mono text-[#777D83]">
-                    <span>Signals Verified</span>
-                    <span className="font-semibold text-[#20252B]">
-                      {count > 0 ? `${count} Briefs` : 'Active'}
-                    </span>
-                  </div>
-                </Link>
+                  sector={sector}
+                  index={idx}
+                  briefCount={count}
+                />
               );
             })}
           </div>
