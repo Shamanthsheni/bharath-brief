@@ -21,8 +21,8 @@ export async function validateApiKey(req: NextRequest): Promise<AuthResult> {
       error: NextResponse.json(
         {
           error: 'Missing API key',
-          message: 'Include your API key in the X-API-Key header',
-          docs: 'https://bharatbrief.vercel.app/api',
+          message: 'Your API key is missing, invalid, or no longer active.',
+          docs: '/api-docs',
         },
         { status: 401 }
       ),
@@ -41,7 +41,11 @@ export async function validateApiKey(req: NextRequest): Promise<AuthResult> {
     return {
       valid: false,
       error: NextResponse.json(
-        { error: 'Invalid API key' },
+        {
+          error: 'Invalid API key',
+          message: 'Your API key is missing, invalid, or no longer active.',
+          docs: '/api-docs',
+        },
         { status: 401 }
       ),
     };
@@ -64,8 +68,10 @@ export async function validateApiKey(req: NextRequest): Promise<AuthResult> {
       error: NextResponse.json(
         {
           error: 'Rate limit exceeded',
+          message: "You've reached the request limit for your current API tier.",
           limit: keyRecord.daily_limit,
           reset: 'midnight UTC',
+          docs: '/api-docs',
         },
         { status: 429 }
       ),

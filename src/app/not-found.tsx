@@ -1,33 +1,29 @@
-import Link from 'next/link';
-import { Button } from '@/components/ui/Button';
-import { Search } from 'lucide-react';
+import type { Metadata } from 'next';
+import { ErrorView } from '@/components/ui/ErrorView';
+
+export const metadata: Metadata = {
+  title: '404 — Page Not Found | Bharat Brief',
+  description: "The page you're looking for may have moved, been removed, or never existed.",
+};
 
 export default function NotFound() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center">
-      <div className="text-center max-w-md">
-        <div className="text-7xl mb-4">🔍</div>
-        <h2
-          className="text-3xl font-bold mb-3"
-          style={{ fontFamily: 'var(--font-display)', color: 'var(--ink-900)' }}
-        >
-          Page not found
-        </h2>
-        <p className="text-sm text-ink-500 mb-6">
-          The page you&apos;re looking for doesn&apos;t exist.
-          Maybe the brief was archived or the URL has changed.
-        </p>
-        <div className="flex flex-wrap gap-3 justify-center">
-          <Link href="/briefs">
-            <Button>
-              <Search className="h-4 w-4" /> Browse Problems
-            </Button>
-          </Link>
-          <Link href="/">
-            <Button variant="outline">Go Home</Button>
-          </Link>
-        </div>
-      </div>
-    </div>
+    <ErrorView
+      code="404"
+      label="BHARAT BRIEF / SYSTEM MESSAGE"
+      heading="This page couldn't be found."
+      description="The page you're looking for may have moved, been removed, or never existed."
+      visualType="404"
+      primaryAction={{
+        label: 'Return to Homepage',
+        href: '/',
+        icon: 'home',
+      }}
+      secondaryAction={{
+        label: 'Explore Problem Briefs',
+        href: '/briefs',
+        icon: 'briefs',
+      }}
+    />
   );
 }
