@@ -22,6 +22,8 @@ import {
   Search,
   SlidersHorizontal,
   TrendingUp,
+  FileText,
+  Layers,
 } from 'lucide-react';
 
 interface RecentItem {
@@ -545,14 +547,6 @@ export default function AdminPage() {
                 ADMIN
               </span>
             </Link>
-
-            <span className="hidden sm:inline text-[#D8C6AC]">·</span>
-
-            {/* Live Pipeline Status */}
-            <div className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-[#777D83]">
-              <span className="h-2 w-2 rounded-full bg-[#426B55] animate-pulse" />
-              <span>Pipeline Active</span>
-            </div>
           </div>
 
           {/* Right Controls */}
@@ -596,11 +590,6 @@ export default function AdminPage() {
         <div className="mb-8 pb-6 border-b border-[#E8E2D8]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#31577D] mb-2 font-medium">
-                <span>BHARAT BRIEF / ADMINISTRATION</span>
-                <span>·</span>
-                <span>CONTENT INTELLIGENCE</span>
-              </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#20252B]">
                 Content Intelligence Dashboard
               </h1>
@@ -625,7 +614,7 @@ export default function AdminPage() {
                 <span className="text-[11px] font-mono uppercase tracking-wider text-[#777D83]">
                   Drafts Waiting
                 </span>
-                <span className="h-2 w-2 rounded-full bg-[#C68B45]" />
+                <FileText className="h-3.5 w-3.5 text-[#C68B45]" />
               </div>
               <div className="font-serif text-3xl font-medium text-[#20252B]">
                 {drafts.length}
@@ -641,7 +630,7 @@ export default function AdminPage() {
                 <span className="text-[11px] font-mono uppercase tracking-wider text-[#777D83]">
                   Published Today
                 </span>
-                <span className="h-2 w-2 rounded-full bg-[#426B55]" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#426B55]" />
               </div>
               <div className="font-serif text-3xl font-medium text-[#426B55]">
                 {stats.publishedToday}
@@ -657,7 +646,7 @@ export default function AdminPage() {
                 <span className="text-[11px] font-mono uppercase tracking-wider text-[#777D83]">
                   Total Published
                 </span>
-                <span className="h-2 w-2 rounded-full bg-[#31577D]" />
+                <Layers className="h-3.5 w-3.5 text-[#31577D]" />
               </div>
               <div className="font-serif text-3xl font-medium text-[#31577D]">
                 {stats.totalPublished}
