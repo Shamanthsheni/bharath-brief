@@ -641,7 +641,7 @@ export default function AdminPage() {
                 <span className="text-[11px] font-mono uppercase tracking-wider text-[#777D83]">
                   Drafts Waiting
                 </span>
-                <FileText className="h-3.5 w-3.5 text-[#C68B45]" />
+                <FileText className="h-3.5 w-3.5 text-[#31577D]" />
               </div>
               <div className="font-serif text-3xl font-medium text-[#20252B]">
                 {drafts.length}
@@ -652,14 +652,14 @@ export default function AdminPage() {
             </div>
 
             {/* Published Today */}
-            <div className="p-5 rounded-xl border border-[#E8E2D8] bg-white transition-all hover:border-[#426B55]/40">
+            <div className="p-5 rounded-xl border border-[#E8E2D8] bg-white transition-all hover:border-[#31577D]/40">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-[#777D83]">
                   Published Today
                 </span>
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#426B55]" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#31577D]" />
               </div>
-              <div className="font-serif text-3xl font-medium text-[#426B55]">
+              <div className="font-serif text-3xl font-medium text-[#20252B]">
                 {stats.publishedToday}
               </div>
               <div className="text-[11px] font-mono text-[#777D83] mt-1">
@@ -675,7 +675,7 @@ export default function AdminPage() {
                 </span>
                 <Layers className="h-3.5 w-3.5 text-[#31577D]" />
               </div>
-              <div className="font-serif text-3xl font-medium text-[#31577D]">
+              <div className="font-serif text-3xl font-medium text-[#20252B]">
                 {stats.totalPublished}
               </div>
               <div className="text-[11px] font-mono text-[#777D83] mt-1">
@@ -684,12 +684,12 @@ export default function AdminPage() {
             </div>
 
             {/* Total Signals Processed */}
-            <div className="p-5 rounded-xl border border-[#E8E2D8] bg-white transition-all hover:border-[#C68B45]/40">
+            <div className="p-5 rounded-xl border border-[#E8E2D8] bg-white transition-all hover:border-[#31577D]/40">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-[#777D83]">
                   Signals Ingested
                 </span>
-                <TrendingUp className="h-3.5 w-3.5 text-[#C68B45]" />
+                <TrendingUp className="h-3.5 w-3.5 text-[#31577D]" />
               </div>
               <div className="font-serif text-3xl font-medium text-[#20252B]">
                 {stats.totalSignals.toLocaleString()}
@@ -881,17 +881,14 @@ export default function AdminPage() {
                           {/* 5 Intelligence Scores Row */}
                           <div className="grid grid-cols-5 gap-2 mb-4 p-3 rounded-lg bg-[#FAF8F5] border border-[#E8E2D8]">
                             {[
-                              { label: 'Urgency', val: `${brief.urgency_score}/10`, color: '#C68B45' },
-                              { label: 'Confidence', val: `${brief.confidence_score}%`, color: '#31577D' },
-                              { label: 'Novelty', val: brief.novelty_score ? `${brief.novelty_score}/10` : '—', color: '#426B55' },
-                              { label: 'Signals', val: brief.signal_count || 1, color: '#20252B' },
-                              { label: 'Sol Gap', val: brief.solution_gap_score ? `${brief.solution_gap_score}/10` : '—', color: '#777D83' },
+                              { label: 'Urgency', val: `${brief.urgency_score}/10` },
+                              { label: 'Confidence', val: `${brief.confidence_score}%` },
+                              { label: 'Novelty', val: brief.novelty_score ? `${brief.novelty_score}/10` : '—' },
+                              { label: 'Signals', val: brief.signal_count || 1 },
+                              { label: 'Sol Gap', val: brief.solution_gap_score ? `${brief.solution_gap_score}/10` : '—' },
                             ].map((metric) => (
                               <div key={metric.label} className="text-center">
-                                <div
-                                  className="font-serif text-sm sm:text-base font-semibold"
-                                  style={{ color: metric.color }}
-                                >
+                                <div className="font-serif text-sm sm:text-base font-semibold text-[#20252B]">
                                   {metric.val}
                                 </div>
                                 <div className="text-[9px] font-mono uppercase tracking-wider text-[#777D83] mt-0.5">
@@ -1005,17 +1002,16 @@ export default function AdminPage() {
                         <div key={sector}>
                           <div className="flex items-center justify-between text-xs mb-1 font-mono">
                             <span className="flex items-center gap-1.5 text-[#20252B]">
-                              <SectorIcon className="h-3.5 w-3.5 shrink-0" style={{ color: config.color }} />
+                              <SectorIcon className="h-3.5 w-3.5 shrink-0 text-[#31577D]" />
                               <span className="font-sans text-[12px]">{config.label}</span>
                             </span>
                             <span className="text-[#777D83] font-semibold">{count}</span>
                           </div>
                           <div className="h-1.5 bg-[#FAF8F5] border border-[#E8E2D8]/60 rounded-full overflow-hidden">
                             <div
-                              className="h-full rounded-full transition-all duration-500"
+                              className="h-full rounded-full transition-all duration-500 bg-[#31577D]"
                               style={{
                                 width: `${(count / maxCount) * 100}%`,
-                                backgroundColor: config.color,
                               }}
                             />
                           </div>
