@@ -31,18 +31,18 @@ export function Nav() {
       const currentScrollY = window.scrollY;
       const delta = currentScrollY - lastScrollY.current;
 
-      // 1. Always keep navbar visible at top of page (within 20px)
-      if (currentScrollY <= 20) {
+      // 1. Keep navbar visible near the top of the page (within 25px)
+      if (currentScrollY <= 25) {
         setNavVisible(true);
       }
-      // 2. Hide when scrolling down by at least 6px and past 50px
-      else if (delta > 6 && currentScrollY > 50) {
+      // 2. Hide when scrolling down deliberately (delta > 8px and past 70px)
+      else if (delta > 8 && currentScrollY > 70) {
         if (!mobileOpen) {
           setNavVisible(false);
         }
       }
-      // 3. Show when scrolling up by at least 6px
-      else if (delta < -6) {
+      // 3. Show smoothly when scrolling up (delta < -8px)
+      else if (delta < -8) {
         setNavVisible(true);
       }
 
@@ -113,29 +113,36 @@ export function Nav() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 z-50 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed inset-x-0 z-50 ${
           isFloating
             ? 'top-3 sm:top-5 px-4 sm:px-6 pointer-events-none'
             : 'top-0 px-6 lg:px-12 pointer-events-auto'
         } ${
           navVisible
-            ? 'translate-y-0 opacity-100'
-            : '-translate-y-28 opacity-0 pointer-events-none'
+            ? 'translate-y-0 opacity-100 scale-100'
+            : '-translate-y-[calc(100%+1.75rem)] opacity-0 scale-[0.985] pointer-events-none'
         }`}
+        style={{
+          transition:
+            'transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 420ms cubic-bezier(0.16, 1, 0.3, 1), scale 520ms cubic-bezier(0.16, 1, 0.3, 1)',
+          willChange: 'transform, opacity',
+        }}
       >
         <div
-          className={`mx-auto transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`mx-auto ${
             isFloating
               ? 'max-w-[1050px] w-full rounded-full pointer-events-auto shadow-[0_4px_24px_-4px_rgba(49,87,125,0.08),0_1px_3px_rgba(0,0,0,0.03)]'
               : 'max-w-7xl w-full rounded-none'
           }`}
           style={{
-            backgroundColor: isFloating ? 'rgba(255, 255, 255, 0.78)' : 'transparent',
-            backdropFilter: isFloating ? 'blur(18px) saturate(150%)' : 'none',
-            WebkitBackdropFilter: isFloating ? 'blur(18px) saturate(150%)' : 'none',
+            backgroundColor: isFloating ? 'rgba(255, 255, 255, 0.82)' : 'transparent',
+            backdropFilter: isFloating ? 'blur(20px) saturate(160%)' : 'none',
+            WebkitBackdropFilter: isFloating ? 'blur(20px) saturate(160%)' : 'none',
             border: isFloating
               ? '1px solid rgba(49, 87, 125, 0.12)'
               : '1px solid transparent',
+            transition:
+              'max-width 500ms cubic-bezier(0.16, 1, 0.3, 1), border-radius 500ms cubic-bezier(0.16, 1, 0.3, 1), background-color 450ms ease, border-color 450ms ease, box-shadow 450ms ease',
           }}
         >
           <div
