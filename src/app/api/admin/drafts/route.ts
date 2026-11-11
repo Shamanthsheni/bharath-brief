@@ -8,12 +8,19 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // 1. Fetch drafts
-    const { data: drafts, error } = await supabaseAdmin
+    const { searchParams } = new URL(req.url);
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
+    const limit = Math.min(100, Math.max(5, parseInt(searchParams.get('limit') || '20', 10)));
+    const from = (page - 1) * limit;
+    const to = from + limit - 1;
+
+    // 1. Fetch paginated drafts with total exact count
+    const { data: drafts, count: totalDraftsCount, error } = await supabaseAdmin
       .from('briefs')
-      .select('*')
+      .select('*', { count: 'exact' })
       .eq('status', 'draft')
-      .order('rank_score', { ascending: false, nullsFirst: false });
+      .order('rank_score', { ascending: false, nullsFirst: false })
+      .range(from, to);
 
     if (error) throw error;
 
@@ -38,9 +45,14 @@ export async function GET(req: NextRequest) {
 
     const totalSignals = (signalData || []).reduce((acc, curr) => acc + (curr.signal_count || 1), 0);
 
-    // 5. Get sector breakdown of drafts
+    // 5. Get sector breakdown across all drafts
+    const { data: allDraftSectors } = await supabaseAdmin
+      .from('briefs')
+      .select('sector')
+      .eq('status', 'draft');
+
     const bySector: Record<string, number> = {};
-    (drafts || []).forEach((b) => {
+    (allDraftSectors || []).forEach((b) => {
       bySector[b.sector] = (bySector[b.sector] || 0) + 1;
     });
 
@@ -52,12 +64,21 @@ export async function GET(req: NextRequest) {
       .order('updated_at', { ascending: false })
       .limit(6);
 
+    const totalCount = totalDraftsCount ?? (drafts || []).length;
+    const hasMore = from + (drafts || []).length < totalCount;
+
     return NextResponse.json({
       briefs: drafts || [],
+      pagination: {
+        page,
+        limit,
+        total: totalCount,
+        hasMore,
+      },
       stats: {
-        drafts: (drafts || []).length,
+        drafts: totalCount,
         publishedToday: publishedToday || 0,
-        published: publishedToday || 0, // backward compatibility
+        published: publishedToday || 0,
         totalPublished: totalPublished || 0,
         totalSignals: totalSignals || 0,
         bySector,

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Badge } from '@/components/ui/Badge';
@@ -92,6 +92,11 @@ export default function AdminPage() {
   });
   const [recentActivity, setRecentActivity] = useState<RecentItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [publishingGroups, setPublishingGroups] = useState<Record<string, boolean>>({});
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
@@ -112,7 +117,7 @@ export default function AdminPage() {
     setLoading(true);
     try {
       const adminPw = pw || getPassword();
-      const draftRes = await fetch(`/api/admin/drafts`, {
+      const draftRes = await fetch(`/api/admin/drafts?page=1&limit=25`, {
         headers: { Authorization: `Bearer ${adminPw}` },
       });
 
@@ -126,6 +131,8 @@ export default function AdminPage() {
       if (draftRes.ok) {
         const data = await draftRes.json();
         setDrafts(data.briefs || []);
+        setPage(1);
+        setHasMore(data.pagination?.hasMore ?? false);
         if (data.stats) {
           setStats({
             drafts: data.stats.drafts ?? 0,
@@ -153,6 +160,34 @@ export default function AdminPage() {
     }
   }, [getPassword]);
 
+  // Load next page for infinite scrolling
+  const loadMore = useCallback(async () => {
+    if (loading || loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = page + 1;
+      const res = await fetch(`/api/admin/drafts?page=${nextPage}&limit=25`, {
+        headers: { Authorization: `Bearer ${getPassword()}` },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const incoming = data.briefs || [];
+        setDrafts((prev) => {
+          const seen = new Set(prev.map((b) => b.id));
+          const newItems = incoming.filter((b: Brief) => !seen.has(b.id));
+          return [...prev, ...newItems];
+        });
+        setPage(nextPage);
+        setHasMore(data.pagination?.hasMore ?? false);
+      }
+    } catch (err) {
+      console.error('Failed to load more drafts:', err);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loading, loadingMore, hasMore, page, getPassword]);
+
   // Initial load on mount or authentication change without synchronous setState warning
   useEffect(() => {
     if (!authenticated) return;
@@ -162,7 +197,7 @@ export default function AdminPage() {
       try {
         const adminPw = sessionStorage.getItem('bb_admin') || password;
         if (!adminPw) return;
-        const draftRes = await fetch(`/api/admin/drafts`, {
+        const draftRes = await fetch(`/api/admin/drafts?page=1&limit=25`, {
           headers: { Authorization: `Bearer ${adminPw}` },
         });
 
@@ -179,6 +214,8 @@ export default function AdminPage() {
           const data = await draftRes.json();
           if (cancelled) return;
           setDrafts(data.briefs || []);
+          setPage(1);
+          setHasMore(data.pagination?.hasMore ?? false);
           if (data.stats) {
             setStats({
               drafts: data.stats.drafts ?? 0,
@@ -204,6 +241,31 @@ export default function AdminPage() {
       cancelled = true;
     };
   }, [authenticated, password]);
+
+  // IntersectionObserver for infinite scrolling
+  useEffect(() => {
+    if (!authenticated || loading || !hasMore) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !loadingMore && hasMore) {
+          loadMore();
+        }
+      },
+      { threshold: 0.1, rootMargin: '300px' }
+    );
+
+    const currentTarget = loadMoreRef.current;
+    if (currentTarget) {
+      observer.observe(currentTarget);
+    }
+
+    return () => {
+      if (currentTarget) {
+        observer.unobserve(currentTarget);
+      }
+    };
+  }, [authenticated, loading, loadingMore, hasMore, loadMore]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -745,8 +807,8 @@ export default function AdminPage() {
                 <h2 className="font-serif text-xl font-medium text-[#20252B]">
                   Draft Review Queue
                 </h2>
-                <span className="font-mono text-xs bg-[#31577D]/10 text-[#31577D] font-semibold px-2 py-0.5 rounded-full">
-                  {filteredDrafts.length}
+                <span className="font-mono text-xs bg-[#31577D]/10 text-[#31577D] font-semibold px-2.5 py-0.5 rounded-full">
+                  {drafts.length} {stats.drafts > drafts.length ? `loaded of ${stats.drafts}` : 'drafts'}
                 </span>
               </div>
 
@@ -1008,6 +1070,31 @@ export default function AdminPage() {
                   </div>
                 </div>
               ))}
+
+            {/* Infinite Scrolling Sentinel & Status */}
+            {!loading && drafts.length > 0 && (
+              <div ref={loadMoreRef} className="py-6 text-center">
+                {loadingMore && (
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white border border-[#E8E2D8] text-xs font-mono text-[#31577D] shadow-sm">
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                    <span>Loading more drafts ({drafts.length} of {stats.drafts})...</span>
+                  </div>
+                )}
+                {!hasMore && (
+                  <div className="text-xs font-mono text-[#777D83] py-2">
+                    All {stats.drafts} drafts loaded
+                  </div>
+                )}
+                {hasMore && !loadingMore && (
+                  <button
+                    onClick={() => loadMore()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#E8E2D8] bg-white text-xs font-mono text-[#777D83] hover:text-[#20252B] hover:bg-[#FAF8F5] transition-colors"
+                  >
+                    <span>Load more drafts ({drafts.length} of {stats.drafts})</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Supporting Sidebar (~30%) */}
