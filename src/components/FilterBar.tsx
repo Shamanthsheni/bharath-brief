@@ -60,30 +60,30 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
     (currentQ ? 1 : 0);
 
   const filterContent = (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* 1. Search */}
       <div>
-        <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block mb-2">
-          Search Intelligence
+        <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block mb-1.5">
+          Search Problems
         </label>
         <SearchBar value={currentQ} onChange={(q) => updateFilters({ q })} />
       </div>
 
-      <div className="h-px bg-[#E8E2D8]" />
+      <div className="h-px bg-[#E8E2D8]/80" />
 
-      {/* 2. Sector Filters */}
+      {/* 2. Sector Filters (2-column compact grid to ensure full visibility) */}
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-2">
           <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block">
-            Sector Landscape
+            Sectors
           </label>
           {currentSectors.length > 0 && (
             <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#31577D]/10 text-[#31577D]">
-              {currentSectors.length} selected
+              {currentSectors.length} active
             </span>
           )}
         </div>
-        <div className="space-y-1">
+        <div className="grid grid-cols-2 gap-1.5">
           {SECTORS.map((sector) => {
             const config = SECTOR_CONFIG[sector as Sector];
             const count = sectorCounts[sector] || 0;
@@ -94,20 +94,20 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
                 type="button"
                 onClick={() => toggleSector(sector)}
                 className={cn(
-                  'flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-sm transition-all duration-150 group text-left',
+                  'flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-all text-left font-medium',
                   active
-                    ? 'bg-[#31577D] text-[#F5F0E7] font-medium shadow-sm'
-                    : 'text-[#20252B] hover:bg-black/[0.04]'
+                    ? 'bg-[#31577D] text-[#F5F0E7] shadow-xs'
+                    : 'bg-white border border-[#E8E2D8] text-[#20252B] hover:border-[#31577D]/40 hover:bg-black/[0.02]'
                 )}
               >
-                <span className="truncate pr-2">{config?.label || sector}</span>
+                <span className="truncate pr-1">{config?.label || sector}</span>
                 <span
                   className={cn(
-                    'text-xs font-mono shrink-0 transition-colors',
-                    active ? 'text-[#F5F0E7]/80' : 'text-[#777D83] group-hover:text-[#20252B]'
+                    'font-mono text-[10px] shrink-0',
+                    active ? 'text-[#F5F0E7]/80' : 'text-[#777D83]'
                   )}
                 >
-                  {count > 0 ? count : '—'}
+                  {count > 0 ? count : ''}
                 </span>
               </button>
             );
@@ -115,18 +115,18 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
         </div>
       </div>
 
-      <div className="h-px bg-[#E8E2D8]" />
+      <div className="h-px bg-[#E8E2D8]/80" />
 
       {/* 3. State / Territory Filter */}
       <div>
-        <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block mb-2">
-          Region / State
+        <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block mb-1.5">
+          State / Territory
         </label>
         <div className="relative">
           <select
             value={currentState}
             onChange={(e) => updateFilters({ state: e.target.value })}
-            className="w-full rounded-lg border border-[#E8E2D8] bg-white px-3 py-2 text-sm text-[#20252B] outline-none focus:border-[#31577D] transition-colors appearance-none cursor-pointer"
+            className="w-full rounded-lg border border-[#E8E2D8] bg-white px-3 py-1.5 text-xs text-[#20252B] outline-none focus:border-[#31577D] transition-colors appearance-none cursor-pointer"
           >
             <option value="">All India (Nationwide)</option>
             {INDIAN_STATES.map((s) => (
@@ -135,17 +135,17 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
               </option>
             ))}
           </select>
-          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#777D83]">
+          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-[#777D83]">
             ▼
           </div>
         </div>
       </div>
 
-      <div className="h-px bg-[#E8E2D8]" />
+      <div className="h-px bg-[#E8E2D8]/80" />
 
       {/* 4. Minimum Urgency Slider */}
       <div>
-        <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center justify-between mb-1.5">
           <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium">
             Min Urgency
           </label>
@@ -165,43 +165,37 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
           }
           className="w-full accent-[#31577D] cursor-pointer"
         />
-        <div className="flex justify-between text-[10px] font-mono text-[#777D83] mt-1">
+        <div className="flex justify-between text-[10px] font-mono text-[#777D83] mt-0.5">
           <span>1 (Low)</span>
           <span>5</span>
           <span>10 (Critical)</span>
         </div>
       </div>
 
-      <div className="h-px bg-[#E8E2D8]" />
+      <div className="h-px bg-[#E8E2D8]/80" />
 
-      {/* 5. Source Signal Type */}
+      {/* 5. Source Signal Type (Compact 2-column list) */}
       <div>
-        <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block mb-2.5">
-          Source Pipeline
+        <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block mb-2">
+          Source Signals
         </label>
-        <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-1.5">
           {SOURCE_TYPES.filter((s) => s !== 'quora').map((source) => {
             const checked = currentSources.includes(source);
             return (
-              <label
+              <button
                 key={source}
-                className="flex items-center gap-2.5 text-sm cursor-pointer select-none group"
+                type="button"
+                onClick={() => toggleSource(source)}
+                className={cn(
+                  'px-2.5 py-1 rounded-md text-xs font-mono text-center transition-colors truncate',
+                  checked
+                    ? 'bg-[#20252B] text-[#F5F0E7] font-semibold'
+                    : 'bg-white border border-[#E8E2D8] text-[#777D83] hover:text-[#20252B] hover:border-[#31577D]/40'
+                )}
               >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => toggleSource(source)}
-                  className="rounded border-[#E8E2D8] text-[#31577D] focus:ring-[#31577D]/20 accent-[#31577D] h-4 w-4 cursor-pointer"
-                />
-                <span
-                  className={cn(
-                    'transition-colors',
-                    checked ? 'text-[#20252B] font-medium' : 'text-[#777D83] group-hover:text-[#20252B]'
-                  )}
-                >
-                  {SOURCE_LABELS[source as SourceType] || source}
-                </span>
-              </label>
+                {SOURCE_LABELS[source as SourceType] || source}
+              </button>
             );
           })}
         </div>
@@ -209,13 +203,13 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
 
       {/* 6. Clear All Filters Action */}
       {activeFilterCount > 0 && (
-        <div className="pt-2">
+        <div className="pt-1">
           <button
             onClick={clearAll}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-[#777D83] hover:text-[#20252B] border border-[#E8E2D8] bg-white hover:bg-black/[0.02] rounded-lg transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-mono uppercase tracking-wider text-[#777D83] hover:text-[#20252B] border border-[#E8E2D8] bg-white hover:bg-black/[0.02] rounded-lg transition-colors shadow-2xs"
           >
             <RotateCcw className="h-3 w-3" />
-            Reset all filters ({activeFilterCount})
+            Reset filters ({activeFilterCount})
           </button>
         </div>
       )}
@@ -271,8 +265,8 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
         </div>
       )}
 
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:block w-[270px] shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain pr-4 pb-8 border-r border-[#E8E2D8] [scrollbar-width:thin] [scrollbar-color:#D8C6AC_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D8C6AC]/70 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#777D83]">
+      {/* Desktop Persistent Sidebar — compact so everything fits in full view without truncation */}
+      <aside className="hidden lg:block w-[280px] shrink-0 sticky top-20 self-start max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain pr-4 pb-6 border-r border-[#E8E2D8] [scrollbar-width:thin] [scrollbar-color:#D8C6AC_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D8C6AC]/70 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#777D83]">
         {filterContent}
       </aside>
     </>
