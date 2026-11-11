@@ -240,7 +240,7 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
             className="absolute inset-0 bg-black/40 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="absolute right-0 top-0 bottom-0 w-[320px] max-w-[85vw] bg-[#FAF8F5] p-6 overflow-y-auto shadow-2xl border-l border-[#E8E2D8]">
+          <div className="absolute right-0 top-0 bottom-0 w-[320px] max-w-[85vw] bg-[#FAF8F5] p-6 overflow-y-auto shadow-2xl border-l border-[#E8E2D8] editorial-scrollbar">
             <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#E8E2D8]">
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-semibold text-[#20252B] tracking-tight">
@@ -265,9 +265,11 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
         </div>
       )}
 
-      {/* Desktop Persistent Sidebar — compact so everything fits in full view without truncation */}
-      <aside className="hidden lg:block w-[280px] shrink-0 sticky top-20 self-start max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain pr-4 pb-6 border-r border-[#E8E2D8] [scrollbar-width:thin] [scrollbar-color:#D8C6AC_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D8C6AC]/70 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#777D83]">
-        {filterContent}
+      {/* Desktop Persistent Sidebar with dedicated themed editorial scrollbar */}
+      <aside className="hidden lg:block w-[285px] shrink-0 sticky top-20 self-start border-r border-[#E8E2D8] pr-2">
+        <div className="max-h-[calc(100vh-5.5rem)] overflow-y-auto overscroll-contain pr-3 pb-8 editorial-scrollbar">
+          {filterContent}
+        </div>
       </aside>
     </>
   );

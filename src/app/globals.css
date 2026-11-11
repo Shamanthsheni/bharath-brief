@@ -335,3 +335,36 @@ html {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ── Themed Editorial Scrollbar ── */
+.editorial-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(49, 87, 125, 0.45) #F0EAE1;
+}
+
+.editorial-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.editorial-scrollbar::-webkit-scrollbar-track {
+  background: #F0EAE1;
+  border-radius: 9999px;
+  margin: 4px 0;
+}
+
+.editorial-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(49, 87, 125, 0.45);
+  border-radius: 9999px;
+  border: 1px solid rgba(240, 234, 225, 0.8);
+  transition: background-color 0.2s ease;
+}
+
+.editorial-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #31577D;
+}
+
+.editorial-scrollbar::-webkit-scrollbar-thumb:active {
+  background: #20252B;
+}
+
