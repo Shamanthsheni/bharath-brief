@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import { Badge } from '@/components/ui/Badge';
-import { UrgencyMeter, getUrgencyColor, getUrgencyBg } from '@/components/ui/UrgencyMeter';
-import { formatTAM, formatCount, timeAgo } from '@/lib/utils';
+import { UrgencyMeter } from '@/components/ui/UrgencyMeter';
+import { formatTAM, formatCount, timeAgo, getUrgencyColor, getUrgencyBg } from '@/lib/utils';
 import type { Brief, Sector } from '@/lib/types';
 import { ArrowRight, Users, TrendingUp } from 'lucide-react';
 

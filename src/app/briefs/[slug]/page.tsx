@@ -2,8 +2,17 @@ import { supabase } from '@/lib/supabase';
 import { Badge } from '@/components/ui/Badge';
 import { BriefCard } from '@/components/BriefCard';
 import { BriefDetailSidebar } from '@/components/BriefDetailSidebar';
-import { getUrgencyColor, getUrgencyBg, getUrgencyLabel } from '@/components/ui/UrgencyMeter';
-import { formatTAM, formatCount, SECTOR_CONFIG, SOURCE_LABELS, SOURCE_ICONS, timeAgo } from '@/lib/utils';
+import {
+  formatTAM,
+  formatCount,
+  SECTOR_CONFIG,
+  SOURCE_LABELS,
+  SOURCE_ICONS,
+  timeAgo,
+  getUrgencyColor,
+  getUrgencyBg,
+  getUrgencyLabel
+} from '@/lib/utils';
 import type { Brief, Sector, SourceType } from '@/lib/types';
 import type { Metadata } from 'next';
 import Link from 'next/link';

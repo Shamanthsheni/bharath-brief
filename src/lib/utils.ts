@@ -75,6 +75,32 @@ export function formatRankScore(score: number | null | undefined): string {
   return score.toFixed(1);
 }
 
+/**
+ * Brand-aligned urgency colors:
+ * - 1-5: Slate Blue (#31577D)
+ * - 6-8: Muted Saffron (#C68B45)
+ * - 9-10: Soft Muted Red (#B91C1C)
+ */
+export function getUrgencyColor(score: number): string {
+  if (score <= 5) return '#31577D';
+  if (score <= 8) return '#C68B45';
+  return '#B91C1C';
+}
+
+export function getUrgencyBg(score: number): string {
+  if (score <= 5) return 'rgba(49, 87, 125, 0.08)';
+  if (score <= 8) return 'rgba(198, 139, 69, 0.1)';
+  return 'rgba(185, 28, 28, 0.08)';
+}
+
+export function getUrgencyLabel(score: number): string {
+  if (score <= 3) return 'Low';
+  if (score <= 5) return 'Moderate';
+  if (score <= 7) return 'High';
+  if (score <= 9) return 'Critical';
+  return 'Emergency';
+}
+
 /** Sector configuration map — v5 with legal + cyber */
 export const SECTOR_CONFIG: Record<Sector, SectorConfig> = {
   health:    { label: 'Health',       emoji: '🏥', color: 'var(--health)',    bg: 'var(--health-bg)' },
