@@ -272,7 +272,7 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
       )}
 
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:block w-[260px] shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-4 border-r border-[#E8E2D8]">
+      <aside className="hidden lg:block w-[270px] shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto overscroll-contain pr-4 pb-8 border-r border-[#E8E2D8] [scrollbar-width:thin] [scrollbar-color:#D8C6AC_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#D8C6AC]/70 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#777D83]">
         {filterContent}
       </aside>
     </>

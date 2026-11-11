@@ -112,10 +112,10 @@ function BriefFeedContent() {
   const totalBriefsCount = stats?.total || data?.total || 0;
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] pt-28 sm:pt-36 pb-24">
+    <div className="min-h-screen bg-[#FAF8F5] pt-20 sm:pt-24 pb-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* ── 1. Editorial Page Header ── */}
-        <header className="mb-12 sm:mb-16 pb-8 border-b border-[#E8E2D8]">
+        <header className="mb-8 sm:mb-10 pb-6 border-b border-[#E8E2D8]">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-3xl">
               <span className="text-xs font-mono tracking-[0.25em] uppercase text-[#31577D] font-semibold mb-3 block">
@@ -374,9 +374,9 @@ export default function BriefsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAF8F5] pt-28 sm:pt-36 pb-24">
+        <div className="min-h-screen bg-[#FAF8F5] pt-20 sm:pt-24 pb-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-12 pb-8 border-b border-[#E8E2D8] animate-pulse">
+            <div className="mb-8 pb-6 border-b border-[#E8E2D8] animate-pulse">
               <div className="h-4 w-32 bg-[#E8E2D8]/60 rounded mb-3" />
               <div className="h-10 w-96 max-w-full bg-[#E8E2D8]/70 rounded mb-4" />
               <div className="h-5 w-80 max-w-full bg-[#E8E2D8]/50 rounded" />
