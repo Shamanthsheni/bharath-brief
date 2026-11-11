@@ -1,12 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { SearchBar } from '@/components/ui/SearchBar';
 import { SECTORS, SOURCE_TYPES } from '@/lib/types';
 import { SECTOR_CONFIG, SOURCE_LABELS, INDIAN_STATES, cn } from '@/lib/utils';
-import type { Sector, SourceType, SortOption } from '@/lib/types';
-import { SlidersHorizontal, X } from 'lucide-react';
+import type { Sector, SourceType } from '@/lib/types';
+import { SlidersHorizontal, X, RotateCcw } from 'lucide-react';
 
 interface FilterBarProps {
   sectorCounts?: Record<string, number>;
@@ -20,7 +20,6 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
   const currentSectors = searchParams.get('sector')?.split(',').filter(Boolean) || [];
   const currentSources = searchParams.get('source_type')?.split(',').filter(Boolean) || [];
   const currentState = searchParams.get('state') || '';
-  const currentSort = (searchParams.get('sort') || 'latest') as SortOption;
   const currentQ = searchParams.get('q') || '';
   const currentUrgency = parseInt(searchParams.get('urgency_min') || '1');
 
@@ -53,105 +52,227 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
 
   const clearAll = () => router.push('/briefs', { scroll: false });
 
-  const hasFilters = currentSectors.length > 0 || currentSources.length > 0 ||
-    currentState || currentQ || currentUrgency > 1 || currentSort !== 'latest';
+  const activeFilterCount =
+    currentSectors.length +
+    currentSources.length +
+    (currentState ? 1 : 0) +
+    (currentUrgency > 1 ? 1 : 0) +
+    (currentQ ? 1 : 0);
 
   const filterContent = (
     <div className="space-y-6">
-      <SearchBar value={currentQ} onChange={(q) => updateFilters({ q })} />
-
+      {/* 1. Search */}
       <div>
-        <h4 className="text-xs font-semibold text-ink-500 uppercase tracking-wider mb-3">Sector</h4>
-        <div className="space-y-1.5">
+        <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block mb-2">
+          Search Intelligence
+        </label>
+        <SearchBar value={currentQ} onChange={(q) => updateFilters({ q })} />
+      </div>
+
+      <div className="h-px bg-[#E8E2D8]" />
+
+      {/* 2. Sector Filters */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block">
+            Sector Landscape
+          </label>
+          {currentSectors.length > 0 && (
+            <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#31577D]/10 text-[#31577D]">
+              {currentSectors.length} selected
+            </span>
+          )}
+        </div>
+        <div className="space-y-1">
           {SECTORS.map((sector) => {
-            const config = SECTOR_CONFIG[sector];
+            const config = SECTOR_CONFIG[sector as Sector];
             const count = sectorCounts[sector] || 0;
             const active = currentSectors.includes(sector);
             return (
-              <button key={sector} onClick={() => toggleSector(sector)}
-                className={cn('flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-sm transition-all',
-                  active ? 'font-semibold' : 'text-ink-500 hover:bg-ink-100')}
-                style={active ? { backgroundColor: config.bg, color: config.color } : {}}>
-                <span className="flex items-center gap-2">
-                  <span>{config.emoji}</span><span>{config.label}</span>
+              <button
+                key={sector}
+                type="button"
+                onClick={() => toggleSector(sector)}
+                className={cn(
+                  'flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-sm transition-all duration-150 group text-left',
+                  active
+                    ? 'bg-[#31577D] text-[#F5F0E7] font-medium shadow-sm'
+                    : 'text-[#20252B] hover:bg-black/[0.04]'
+                )}
+              >
+                <span className="truncate pr-2">{config?.label || sector}</span>
+                <span
+                  className={cn(
+                    'text-xs font-mono shrink-0 transition-colors',
+                    active ? 'text-[#F5F0E7]/80' : 'text-[#777D83] group-hover:text-[#20252B]'
+                  )}
+                >
+                  {count > 0 ? count : '—'}
                 </span>
-                {count > 0 && <span className={cn('text-xs', active ? 'opacity-80' : 'text-ink-400')}>{count}</span>}
               </button>
             );
           })}
         </div>
       </div>
 
-      <div>
-        <h4 className="text-xs font-semibold text-ink-500 uppercase tracking-wider mb-3">State</h4>
-        <select value={currentState} onChange={(e) => updateFilters({ state: e.target.value })}
-          className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink-700 outline-none focus:border-brand">
-          <option value="">All States</option>
-          {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-      </div>
+      <div className="h-px bg-[#E8E2D8]" />
 
+      {/* 3. State / Territory Filter */}
       <div>
-        <h4 className="text-xs font-semibold text-ink-500 uppercase tracking-wider mb-3">Min Urgency: {currentUrgency}</h4>
-        <input type="range" min="1" max="10" value={currentUrgency}
-          onChange={(e) => updateFilters({ urgency_min: e.target.value === '1' ? '' : e.target.value })}
-          className="w-full accent-brand" />
-      </div>
-
-      <div>
-        <h4 className="text-xs font-semibold text-ink-500 uppercase tracking-wider mb-3">Source</h4>
-        <div className="space-y-1.5">
-          {SOURCE_TYPES.filter(s => s !== 'quora').map((source) => (
-            <label key={source} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm cursor-pointer hover:bg-ink-100">
-              <input type="checkbox" checked={currentSources.includes(source)} onChange={() => toggleSource(source)} className="accent-brand" />
-              <span className={currentSources.includes(source) ? 'text-ink-900 font-medium' : 'text-ink-500'}>{SOURCE_LABELS[source as SourceType]}</span>
-            </label>
-          ))}
+        <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block mb-2">
+          Region / State
+        </label>
+        <div className="relative">
+          <select
+            value={currentState}
+            onChange={(e) => updateFilters({ state: e.target.value })}
+            className="w-full rounded-lg border border-[#E8E2D8] bg-white px-3 py-2 text-sm text-[#20252B] outline-none focus:border-[#31577D] transition-colors appearance-none cursor-pointer"
+          >
+            <option value="">All India (Nationwide)</option>
+            {INDIAN_STATES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#777D83]">
+            ▼
+          </div>
         </div>
       </div>
 
+      <div className="h-px bg-[#E8E2D8]" />
+
+      {/* 4. Minimum Urgency Slider */}
       <div>
-        <h4 className="text-xs font-semibold text-ink-500 uppercase tracking-wider mb-3">Sort By</h4>
-        <div className="space-y-1.5">
-          {[{ value: 'latest', label: 'Latest' }, { value: 'urgent', label: 'Most Urgent' }, { value: 'tam', label: 'Largest TAM' }].map((opt) => (
-            <label key={opt.value} className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm cursor-pointer hover:bg-ink-100">
-              <input type="radio" name="sort" checked={currentSort === opt.value}
-                onChange={() => updateFilters({ sort: opt.value === 'latest' ? '' : opt.value })} className="accent-brand" />
-              <span className={currentSort === opt.value ? 'text-ink-900 font-medium' : 'text-ink-500'}>{opt.label}</span>
-            </label>
-          ))}
+        <div className="flex items-center justify-between mb-2">
+          <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium">
+            Min Urgency
+          </label>
+          <span className="text-xs font-mono font-semibold text-[#20252B]">
+            {currentUrgency > 1 ? `≥ ${currentUrgency}/10` : 'All'}
+          </span>
+        </div>
+        <input
+          type="range"
+          min="1"
+          max="10"
+          value={currentUrgency}
+          onChange={(e) =>
+            updateFilters({
+              urgency_min: e.target.value === '1' ? '' : e.target.value,
+            })
+          }
+          className="w-full accent-[#31577D] cursor-pointer"
+        />
+        <div className="flex justify-between text-[10px] font-mono text-[#777D83] mt-1">
+          <span>1 (Low)</span>
+          <span>5</span>
+          <span>10 (Critical)</span>
         </div>
       </div>
 
-      {hasFilters && (
-        <button onClick={clearAll} className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm text-ink-500 border border-border rounded-lg hover:bg-ink-100">
-          <X className="h-3.5 w-3.5" /> Clear all filters
-        </button>
+      <div className="h-px bg-[#E8E2D8]" />
+
+      {/* 5. Source Signal Type */}
+      <div>
+        <label className="text-[11px] font-mono tracking-[0.16em] uppercase text-[#777D83] font-medium block mb-2.5">
+          Source Pipeline
+        </label>
+        <div className="space-y-2">
+          {SOURCE_TYPES.filter((s) => s !== 'quora').map((source) => {
+            const checked = currentSources.includes(source);
+            return (
+              <label
+                key={source}
+                className="flex items-center gap-2.5 text-sm cursor-pointer select-none group"
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => toggleSource(source)}
+                  className="rounded border-[#E8E2D8] text-[#31577D] focus:ring-[#31577D]/20 accent-[#31577D] h-4 w-4 cursor-pointer"
+                />
+                <span
+                  className={cn(
+                    'transition-colors',
+                    checked ? 'text-[#20252B] font-medium' : 'text-[#777D83] group-hover:text-[#20252B]'
+                  )}
+                >
+                  {SOURCE_LABELS[source as SourceType] || source}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 6. Clear All Filters Action */}
+      {activeFilterCount > 0 && (
+        <div className="pt-2">
+          <button
+            onClick={clearAll}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-mono uppercase tracking-wider text-[#777D83] hover:text-[#20252B] border border-[#E8E2D8] bg-white hover:bg-black/[0.02] rounded-lg transition-colors"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Reset all filters ({activeFilterCount})
+          </button>
+        </div>
       )}
     </div>
   );
 
   return (
     <>
-      <button className="lg:hidden fixed bottom-6 right-6 z-40 bg-brand text-white p-3 rounded-full shadow-lg"
-        onClick={() => setMobileOpen(true)} aria-label="Open filters">
-        <SlidersHorizontal className="h-5 w-5" />
+      {/* Mobile Floating Filter Drawer Trigger */}
+      <button
+        onClick={() => setMobileOpen(true)}
+        className="lg:hidden fixed bottom-6 right-6 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#20252B] text-[#F5F0E7] shadow-xl hover:bg-[#31577D] transition-colors font-medium text-sm"
+        aria-label="Open filter sidebar"
+      >
+        <SlidersHorizontal className="h-4 w-4" />
+        <span>Filters</span>
+        {activeFilterCount > 0 && (
+          <span className="w-5 h-5 rounded-full bg-[#C68B45] text-[#20252B] text-xs font-mono font-bold flex items-center justify-center -mr-1">
+            {activeFilterCount}
+          </span>
+        )}
       </button>
 
+      {/* Mobile Slide-over Overlay */}
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <div className="absolute right-0 top-0 bottom-0 w-[300px] bg-surface p-6 overflow-y-auto shadow-2xl">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold" style={{ fontFamily: 'var(--font-display)' }}>Filters</h3>
-              <button onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></button>
+          <div
+            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="absolute right-0 top-0 bottom-0 w-[320px] max-w-[85vw] bg-[#FAF8F5] p-6 overflow-y-auto shadow-2xl border-l border-[#E8E2D8]">
+            <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#E8E2D8]">
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-semibold text-[#20252B] tracking-tight">
+                  Filters
+                </h3>
+                {activeFilterCount > 0 && (
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#31577D]/10 text-[#31577D] font-medium">
+                    {activeFilterCount} active
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={() => setMobileOpen(false)}
+                className="p-1 text-[#777D83] hover:text-[#20252B] rounded transition-colors"
+                aria-label="Close filters"
+              >
+                <X className="h-5 w-5" />
+              </button>
             </div>
             {filterContent}
           </div>
         </div>
       )}
 
-      <aside className="hidden lg:block w-[260px] shrink-0 sticky top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
+      {/* Desktop Persistent Sidebar */}
+      <aside className="hidden lg:block w-[260px] shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-4 border-r border-[#E8E2D8]">
         {filterContent}
       </aside>
     </>

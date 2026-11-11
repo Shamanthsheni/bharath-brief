@@ -11,22 +11,18 @@ interface BadgeProps {
   className?: string;
 }
 
-export function Badge({ sector, size = 'sm', showEmoji = true, className }: BadgeProps) {
+export function Badge({ sector, size = 'sm', showEmoji = false, className }: BadgeProps) {
   const config = SECTOR_CONFIG[sector];
   if (!config) return null;
 
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full font-semibold uppercase tracking-wider',
-        size === 'sm' && 'px-2 py-0.5 text-[11px]',
-        size === 'md' && 'px-3 py-1 text-xs',
+        'inline-flex items-center gap-1 font-mono uppercase tracking-[0.14em] font-medium rounded border border-[#E8E2D8] bg-[#FAF8F5] text-[#31577D]',
+        size === 'sm' && 'px-2 py-0.5 text-[10px]',
+        size === 'md' && 'px-2.5 py-1 text-[11px]',
         className
       )}
-      style={{
-        backgroundColor: config.bg,
-        color: config.color,
-      }}
     >
       {showEmoji && <span className="leading-none">{config.emoji}</span>}
       {config.label}
