@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import type { Brief, Sector } from '@/lib/types';
@@ -63,6 +64,7 @@ const SECTOR_ICONS: Record<string, React.ComponentType<{ className?: string; sty
 };
 
 export default function AdminPage() {
+  const pathname = usePathname();
   const [authenticated, setAuthenticated] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       return Boolean(sessionStorage.getItem('bb_admin'));
@@ -565,7 +567,7 @@ export default function AdminPage() {
       <header className="sticky top-0 z-30 border-b border-[#E8E2D8] bg-[#FAF8F5]/95 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Left Brand Identifier */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4 sm:gap-6">
             <Link href="/admin" className="flex items-center gap-2 group">
               <span className="font-serif text-xl tracking-tight text-[#20252B] font-medium group-hover:text-[#31577D] transition-colors">
                 Bharat Brief
@@ -574,6 +576,38 @@ export default function AdminPage() {
                 ADMIN
               </span>
             </Link>
+
+            {/* Navigation Tabs */}
+            <nav className="flex items-center gap-1 font-mono text-xs">
+              <Link
+                href="/admin"
+                className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+                  pathname === '/admin'
+                    ? 'bg-[#31577D]/10 text-[#31577D] font-medium'
+                    : 'text-[#777D83] hover:text-[#20252B]'
+                }`}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>Drafts</span>
+                {drafts.length > 0 && (
+                  <span className="bg-[#31577D] text-white text-[10px] px-1.5 py-0.2 rounded-full font-sans">
+                    {drafts.length}
+                  </span>
+                )}
+              </Link>
+
+              <Link
+                href="/admin/publishes"
+                className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+                  pathname?.startsWith('/admin/publish')
+                    ? 'bg-[#31577D]/10 text-[#31577D] font-medium'
+                    : 'text-[#777D83] hover:text-[#20252B]'
+                }`}
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                <span>Publishes</span>
+              </Link>
+            </nav>
           </div>
 
           {/* Right Controls */}
