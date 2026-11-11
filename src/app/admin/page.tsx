@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { UrgencyMeter } from '@/components/ui/UrgencyMeter';
 import type { Brief, Sector } from '@/lib/types';
 import { SECTOR_CONFIG } from '@/lib/utils';
 import { Check, X, ExternalLink, LogIn, RefreshCw } from 'lucide-react';
@@ -20,7 +19,9 @@ export default function AdminPage() {
   // Check sessionStorage on mount
   useEffect(() => {
     const saved = sessionStorage.getItem('bb_admin');
-    if (saved) setAuthenticated(true);
+    if (saved) {
+      setTimeout(() => setAuthenticated(true), 0);
+    }
   }, []);
 
   const handleLogin = (e: React.FormEvent) => {
