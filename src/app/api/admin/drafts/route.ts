@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    // Fetch drafts
+    // 1. Fetch drafts
     const { data: drafts, error } = await supabaseAdmin
       .from('briefs')
       .select('*')
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
 
     if (error) throw error;
 
-    // Get today's published count
+    // 2. Get today's published count
     const today = new Date().toISOString().split('T')[0];
     const { count: publishedToday } = await supabaseAdmin
       .from('briefs')
@@ -25,19 +25,44 @@ export async function GET(req: NextRequest) {
       .eq('status', 'published')
       .gte('published_at', `${today}T00:00:00`);
 
-    // Get sector breakdown
+    // 3. Get total published count
+    const { count: totalPublished } = await supabaseAdmin
+      .from('briefs')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'published');
+
+    // 4. Get total signals processed (sum of signal_count across all briefs or published)
+    const { data: signalData } = await supabaseAdmin
+      .from('briefs')
+      .select('signal_count');
+
+    const totalSignals = (signalData || []).reduce((acc, curr) => acc + (curr.signal_count || 1), 0);
+
+    // 5. Get sector breakdown of drafts
     const bySector: Record<string, number> = {};
     (drafts || []).forEach((b) => {
       bySector[b.sector] = (bySector[b.sector] || 0) + 1;
     });
 
+    // 6. Recent activity (last 5 published or archived briefs)
+    const { data: recentActivity } = await supabaseAdmin
+      .from('briefs')
+      .select('id, title, sector, status, published_at, updated_at')
+      .in('status', ['published', 'archived'])
+      .order('updated_at', { ascending: false })
+      .limit(6);
+
     return NextResponse.json({
       briefs: drafts || [],
       stats: {
         drafts: (drafts || []).length,
-        published: publishedToday || 0,
+        publishedToday: publishedToday || 0,
+        published: publishedToday || 0, // backward compatibility
+        totalPublished: totalPublished || 0,
+        totalSignals: totalSignals || 0,
         bySector,
       },
+      recentActivity: recentActivity || [],
     });
   } catch (err) {
     console.error('Admin drafts error:', err);

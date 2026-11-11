@@ -1,6 +1,30 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 export function Footer() {
+  const pathname = usePathname();
+
+  // Compact footer for admin section
+  if (pathname?.startsWith('/admin')) {
+    return (
+      <footer className="border-t border-[#E8E2D8] bg-[#FAF8F5] py-6 text-xs text-[#777D83]">
+        <div className="mx-auto max-w-7xl px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="font-medium text-[#20252B]">Bharat Brief</span>
+            <span className="text-[#D8C6AC]">/</span>
+            <span className="font-mono text-[11px] text-[#777D83]">Internal Administration</span>
+          </div>
+          <div className="flex items-center gap-4 text-[11px] font-mono text-[#777D83]/80">
+            <span>© {new Date().getFullYear()} Bharat Brief</span>
+            <span>·</span>
+            <span>RESTRICTED ACCESS · AUTHORIZED RESEARCHERS ONLY</span>
+          </div>
+        </div>
+      </footer>
+    );
+  }
   return (
     <footer className="border-t border-[#E8E2D8] bg-[#FAF8F5] text-[#777D83] transition-colors">
       <div className="mx-auto max-w-7xl px-6 lg:px-12 py-16 sm:py-20">

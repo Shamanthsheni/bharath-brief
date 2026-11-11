@@ -110,6 +110,11 @@ export function Nav() {
     };
   }, [isHome, mobileOpen, pathname]);
 
+  // Suppress public floating navbar on admin routes
+  if (pathname?.startsWith('/admin')) {
+    return null;
+  }
+
   return (
     <>
       <header
