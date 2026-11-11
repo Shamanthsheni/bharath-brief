@@ -2,71 +2,132 @@ import Link from 'next/link';
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-surface-2 mt-auto">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* Brand */}
-          <div className="md:col-span-2">
-            <div className="flex items-center gap-2 mb-3">
-              <div
-                className="h-8 w-8 rounded-lg flex items-center justify-center text-white font-bold text-sm"
-                style={{ background: 'linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%)' }}
-              >
-                BB
-              </div>
-              <span className="text-xl font-bold" style={{ fontFamily: 'var(--font-display)', color: 'var(--brand)' }}>
+    <footer className="border-t border-[#E8E2D8] bg-[#FAF8F5] text-[#777D83] transition-colors">
+      <div className="mx-auto max-w-7xl px-6 lg:px-12 py-16 sm:py-20">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16">
+          {/* Brand & Mission Statement */}
+          <div className="md:col-span-5 space-y-4">
+            <Link href="/" className="inline-block group focus:outline-none">
+              <span className="text-xl font-medium tracking-tight text-[#20252B] group-hover:opacity-80 transition-opacity">
                 Bharat Brief
               </span>
-            </div>
-            <p className="text-sm text-ink-500 max-w-md leading-relaxed">
-              India&apos;s Open Problem Intelligence Platform. Real grassroots problems sourced
-              daily from news, government data, and communities — converted into actionable
-              startup briefs.
+            </Link>
+            <p className="text-sm font-normal text-[#777D83] leading-relaxed max-w-sm">
+              India&apos;s Open Problem Intelligence Platform. Real grassroots challenges
+              sourced daily from news, government data, and communities — structured into
+              research-backed startup briefs.
             </p>
-          </div>
-
-          {/* Links */}
-          <div>
-            <h4 className="text-sm font-semibold text-ink-900 mb-3" style={{ fontFamily: 'var(--font-body)' }}>Platform</h4>
-            <div className="space-y-2">
-              <Link href="/briefs" className="block text-sm text-ink-500 hover:text-brand transition-colors">
-                Browse Problems
-              </Link>
-              <Link href="/api-docs" className="block text-sm text-ink-500 hover:text-brand transition-colors">
-                API Documentation
-              </Link>
-              <Link href="/about" className="block text-sm text-ink-500 hover:text-brand transition-colors">
-                About Us
-              </Link>
+            <div className="pt-2 text-xs font-mono text-[#777D83]/80">
+              OPEN ACCESS · NON-PROFIT INTELLIGENCE · VERIFIED DATA
             </div>
           </div>
 
-          <div>
-            <h4 className="text-sm font-semibold text-ink-900 mb-3" style={{ fontFamily: 'var(--font-body)' }}>Sectors</h4>
-            <div className="space-y-2">
-              <Link href="/briefs?sector=health" className="block text-sm text-ink-500 hover:text-brand transition-colors">
-                🏥 Health
-              </Link>
-              <Link href="/briefs?sector=agri" className="block text-sm text-ink-500 hover:text-brand transition-colors">
-                🌾 Agriculture
-              </Link>
-              <Link href="/briefs?sector=education" className="block text-sm text-ink-500 hover:text-brand transition-colors">
-                🎓 Education
-              </Link>
-              <Link href="/briefs?sector=water" className="block text-sm text-ink-500 hover:text-brand transition-colors">
-                💧 Water
-              </Link>
+          {/* Navigation Columns */}
+          <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
+            {/* Discover */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-mono uppercase tracking-[0.18em] text-[#20252B] font-semibold">
+                Intelligence
+              </h4>
+              <ul className="space-y-2.5 text-sm font-normal">
+                <li>
+                  <Link href="/briefs" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    Discover Briefs
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#sectors" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    Sector Explorer
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#how-it-works" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    Methodology
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/api-docs" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    API Documentation
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Key Sectors */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-mono uppercase tracking-[0.18em] text-[#20252B] font-semibold">
+                Sectors
+              </h4>
+              <ul className="space-y-2.5 text-sm font-normal">
+                <li>
+                  <Link href="/briefs?sector=health" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    Healthcare
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/briefs?sector=agri" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    Agriculture
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/briefs?sector=water" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    Water Systems
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/briefs?sector=climate" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    Climate
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/briefs?sector=msme" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    MSME &amp; Industry
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Platform & Resources */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-mono uppercase tracking-[0.18em] text-[#20252B] font-semibold">
+                Platform
+              </h4>
+              <ul className="space-y-2.5 text-sm font-normal">
+                <li>
+                  <Link href="/about" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    About Bharat Brief
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#777D83] hover:text-[#20252B] transition-colors"
+                  >
+                    GitHub Repository
+                  </a>
+                </li>
+                <li>
+                  <Link href="/api-docs" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    REST API Keys
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/admin" className="text-[#777D83] hover:text-[#20252B] transition-colors">
+                    Researcher Login
+                  </Link>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-10 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-ink-500">
-            © {new Date().getFullYear()} Bharat Brief. Built with ♥ for India.
-          </p>
-          <p className="text-xs text-ink-400">
-            Zero cost · 100% free data sources · Open API
+        {/* Bottom Bar */}
+        <div className="mt-16 pt-8 border-t border-[#E8E2D8] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-normal text-[#777D83]">
+          <p>© {new Date().getFullYear()} Bharat Brief. Open Problem Intelligence for India.</p>
+          <p className="font-mono text-[11px] text-[#777D83]/80">
+            SOURCED FROM PIB · GDELT · PARLIAMENT OF INDIA · STATE DATA
           </p>
         </div>
       </div>
