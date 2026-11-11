@@ -158,9 +158,6 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
           {/* Section Header */}
           <div className="max-w-3xl mb-12 sm:mb-16">
-            <span className="text-xs font-mono tracking-[0.2em] uppercase text-[#C68B45] font-semibold mb-3 block">
-              CURATED INTELLIGENCE
-            </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-[#20252B] tracking-tight leading-[1.1] mb-4">
               Problems worth paying attention to.
             </h2>
@@ -303,9 +300,6 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
           {/* Main Section Header */}
           <div className="max-w-3xl mb-14 sm:mb-16">
-            <span className="text-xs font-mono tracking-[0.2em] uppercase text-[#31577D] font-semibold mb-3 block">
-              PROBLEM TOPOGRAPHY
-            </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-light text-[#20252B] tracking-tight leading-[1.1] mb-4">
               Understanding problems is where innovation begins.
             </h2>
@@ -356,9 +350,6 @@ export default async function HomePage() {
           {/* Area B: How It Works (Four-Step Process) */}
           <div id="how-it-works" className="mt-20 pt-16 border-t border-[#E8E2D8] scroll-mt-24">
             <div className="mb-12">
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#777D83] block mb-2">
-                METHODOLOGY &amp; PIPELINE
-              </span>
               <h3 className="text-2xl sm:text-3xl font-light text-[#20252B] tracking-tight">
                 How Bharat Brief Works
               </h3>
@@ -437,13 +428,6 @@ export default async function HomePage() {
         />
 
         <div className="relative z-10 mx-auto max-w-4xl px-6 lg:px-12 text-center flex flex-col items-center">
-          <span
-            className="text-xs font-mono tracking-[0.25em] uppercase mb-6 block font-medium"
-            style={{ color: '#D8C6AC' }}
-          >
-            INDIA&apos;S OPEN PROBLEM INTELLIGENCE PLATFORM
-          </span>
-
           <h3
             className="text-3xl sm:text-4xl md:text-5xl font-light tracking-tight leading-[1.15] mb-6"
             style={{ color: '#FFFFFF' }}
