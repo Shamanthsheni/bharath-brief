@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { Badge } from '@/components/ui/Badge';
 import { BriefCard } from '@/components/BriefCard';
-import { BriefDetailSidebar } from '@/components/BriefDetailSidebar';
+import { ShareButton } from '@/components/ShareButton';
 import {
   formatTAM,
   formatCount,
@@ -93,7 +93,7 @@ export default async function BriefDetailPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] pt-24 sm:pt-28 pb-20">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1000px] px-4 sm:px-6 lg:px-8">
         {/* ── Breadcrumb Navigation ── */}
         <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-1.5 text-xs text-[#777D83] mb-6 font-mono">
           <Link href="/briefs" className="hover:text-[#31577D] transition-colors">
@@ -115,29 +115,33 @@ export default async function BriefDetailPage({ params }: PageProps) {
 
         {/* ── Problem Header: Editorial Introduction ── */}
         <header className="mb-10 pb-8 border-b border-[#E8E2D8]">
-          {/* Metadata badges row */}
-          <div className="flex flex-wrap items-center gap-2.5 mb-5">
-            <Badge sector={brief.sector as Sector} size="md" />
+          {/* Metadata badges row with Share button */}
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Badge sector={brief.sector as Sector} size="md" />
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#E8E2D8] bg-white text-[11px] font-mono font-medium text-[#20252B]">
-              <MapPin className="h-3 w-3 text-[#31577D]" />
-              <span>
-                {brief.district ? `${brief.district}, ` : ''}{brief.state}
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#E8E2D8] bg-white text-[11px] font-mono font-medium text-[#20252B]">
+                <MapPin className="h-3 w-3 text-[#31577D]" />
+                <span>
+                  {brief.district ? `${brief.district}, ` : ''}{brief.state}
+                </span>
               </span>
-            </span>
 
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#E8E2D8] bg-white text-[11px] font-mono font-medium text-[#777D83] capitalize">
-              <Clock className="h-3 w-3 text-[#C68B45]" />
-              <span>{brief.frequency} recurrence</span>
-            </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-[#E8E2D8] bg-white text-[11px] font-mono font-medium text-[#777D83] capitalize">
+                <Clock className="h-3 w-3 text-[#C68B45]" />
+                <span>{brief.frequency} recurrence</span>
+              </span>
 
-            <div
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono font-medium"
-              style={{ backgroundColor: urgencyBg, color: urgencyColor }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: urgencyColor }} />
-              <span>Urgency {brief.urgency_score}/10 · {urgencyLabel}</span>
+              <div
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] font-mono font-medium"
+                style={{ backgroundColor: urgencyBg, color: urgencyColor }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: urgencyColor }} />
+                <span>Urgency {brief.urgency_score}/10 · {urgencyLabel}</span>
+              </div>
             </div>
+
+            <ShareButton title={brief.title} />
           </div>
 
           {/* Dominant Problem Title */}
@@ -297,10 +301,8 @@ export default async function BriefDetailPage({ params }: PageProps) {
           </div>
         </section>
 
-        {/* ── Two-Column Main Editorial Layout ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Column: Numbered Research Content Sections (70%) */}
-          <main className="lg:col-span-8 space-y-10">
+        {/* ── Main Editorial Dossier Content ── */}
+        <main className="space-y-10">
             {/* ── 01 — The Problem ── */}
             <section
               id="problem"
@@ -506,24 +508,28 @@ export default async function BriefDetailPage({ params }: PageProps) {
               )}
 
               {/* Qualitative Profile */}
-              <div className="space-y-4">
-                <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#E8E2D8]/80">
-                  <h3 className="text-xs font-mono uppercase tracking-wider text-[#777D83] font-medium mb-1.5">
-                    Target Cohort
-                  </h3>
-                  <p className="text-sm sm:text-base text-[#20252B] leading-relaxed font-normal">
-                    {brief.affected_who}
-                  </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#E8E2D8]/80 flex flex-col justify-between">
+                  <div>
+                    <h3 className="text-xs font-mono uppercase tracking-wider text-[#777D83] font-medium mb-1.5">
+                      Target Cohort
+                    </h3>
+                    <p className="text-sm sm:text-base text-[#20252B] leading-relaxed font-normal">
+                      {brief.affected_who}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#E8E2D8]/80">
-                  <h3 className="text-xs font-mono uppercase tracking-wider text-[#777D83] font-medium mb-1.5">
-                    Regional Concentration
-                  </h3>
-                  <p className="text-sm text-[#777D83] leading-relaxed">
-                    Primary concentration in <strong className="text-[#20252B] font-medium">{brief.state}</strong>
-                    {brief.district ? ` (specifically across ${brief.district} district)` : ''}. Signal density indicates potential spillover into adjacent regional zones with similar socio-economic characteristics.
-                  </p>
+                <div className="p-4 rounded-lg bg-[#FAF8F5] border border-[#E8E2D8]/80 flex flex-col justify-between">
+                  <div>
+                    <h3 className="text-xs font-mono uppercase tracking-wider text-[#777D83] font-medium mb-1.5">
+                      Regional Concentration
+                    </h3>
+                    <p className="text-sm text-[#777D83] leading-relaxed">
+                      Primary concentration in <strong className="text-[#20252B] font-medium">{brief.state}</strong>
+                      {brief.district ? ` (specifically across ${brief.district} district)` : ''}. Signal density indicates potential spillover into adjacent regional zones with similar socio-economic characteristics.
+                    </p>
+                  </div>
                 </div>
               </div>
             </section>
@@ -626,32 +632,38 @@ export default async function BriefDetailPage({ params }: PageProps) {
                 Landscape Analysis & Structural Gaps
               </h2>
 
-              <div className="space-y-6">
-                {/* Existing Attempts */}
-                {brief.existing_attempts && (
-                  <div className="p-5 rounded-xl border border-[#E8E2D8] bg-[#FAF8F5]">
-                    <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#31577D] font-semibold mb-2">
-                      <FileText className="h-3.5 w-3.5" />
-                      <span>Current Approaches & Interventions</span>
+              <div className="space-y-5">
+                <div className={`grid gap-5 ${brief.existing_attempts && brief.why_existing_fail ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
+                  {/* Existing Attempts */}
+                  {brief.existing_attempts && (
+                    <div className="p-5 rounded-xl border border-[#E8E2D8] bg-[#FAF8F5] flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#31577D] font-semibold mb-2">
+                          <FileText className="h-3.5 w-3.5" />
+                          <span>Current Approaches & Interventions</span>
+                        </div>
+                        <p className="text-sm sm:text-base text-[#20252B] leading-relaxed font-normal">
+                          {brief.existing_attempts}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-sm sm:text-base text-[#20252B] leading-relaxed font-normal">
-                      {brief.existing_attempts}
-                    </p>
-                  </div>
-                )}
+                  )}
 
-                {/* Why They Fail */}
-                {brief.why_existing_fail && (
-                  <div className="p-5 rounded-xl border border-[#E8E2D8] bg-white">
-                    <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#B91C1C] font-semibold mb-2">
-                      <AlertCircle className="h-3.5 w-3.5" />
-                      <span>Why Existing Solutions Fall Short</span>
+                  {/* Why They Fail */}
+                  {brief.why_existing_fail && (
+                    <div className="p-5 rounded-xl border border-[#E8E2D8] bg-white flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#B91C1C] font-semibold mb-2">
+                          <AlertCircle className="h-3.5 w-3.5" />
+                          <span>Why Existing Solutions Fall Short</span>
+                        </div>
+                        <p className="text-sm sm:text-base text-[#20252B] leading-relaxed font-normal">
+                          {brief.why_existing_fail}
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-sm sm:text-base text-[#20252B] leading-relaxed font-normal">
-                      {brief.why_existing_fail}
-                    </p>
-                  </div>
-                )}
+                  )}
+                </div>
 
                 {/* Solution Gap Score Callout */}
                 {brief.solution_gap_score && (
@@ -735,12 +747,6 @@ export default async function BriefDetailPage({ params }: PageProps) {
               )}
             </section>
           </main>
-
-          {/* Right Column: Sticky Insight Sidebar (30%) */}
-          <div className="lg:col-span-4">
-            <BriefDetailSidebar brief={brief} />
-          </div>
-        </div>
 
         {/* ── Related Problem Briefs Section ── */}
         {relatedBriefs.length > 0 && (
