@@ -24,6 +24,18 @@ import {
   TrendingUp,
   FileText,
   Layers,
+  MapPin,
+  HeartPulse,
+  Sprout,
+  Coins,
+  GraduationCap,
+  Building2,
+  Factory,
+  CloudSun,
+  Users,
+  Truck,
+  Droplets,
+  Scale,
 } from 'lucide-react';
 
 interface RecentItem {
@@ -34,6 +46,21 @@ interface RecentItem {
   published_at?: string;
   updated_at: string;
 }
+
+const SECTOR_ICONS: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
+  health: HeartPulse,
+  agri: Sprout,
+  finance: Coins,
+  education: GraduationCap,
+  infra: Building2,
+  msme: Factory,
+  climate: CloudSun,
+  women: Users,
+  transport: Truck,
+  water: Droplets,
+  legal: Scale,
+  cyber: ShieldCheck,
+};
 
 export default function AdminPage() {
   const [authenticated, setAuthenticated] = useState<boolean>(() => {
@@ -825,8 +852,9 @@ export default function AdminPage() {
                           <div className="flex flex-wrap items-center gap-2 mb-3">
                             <Badge sector={brief.sector as Sector} size="sm" />
 
-                            <span className="text-xs text-[#777D83] font-mono">
-                              📍 {brief.district ? `${brief.district}, ` : ''}{brief.state}
+                            <span className="text-xs text-[#777D83] font-mono inline-flex items-center gap-1">
+                              <MapPin className="h-3 w-3 text-[#777D83] shrink-0" />
+                              <span>{brief.district ? `${brief.district}, ` : ''}{brief.state}</span>
                             </span>
 
                             {(brief.fused_source_count ?? 1) > 1 && (
@@ -972,11 +1000,12 @@ export default function AdminPage() {
                       const config = SECTOR_CONFIG[sector as Sector];
                       const maxCount = Math.max(...Object.values(stats.bySector || {}), 1);
                       if (!config) return null;
+                      const SectorIcon = SECTOR_ICONS[sector] || Layers;
                       return (
                         <div key={sector}>
                           <div className="flex items-center justify-between text-xs mb-1 font-mono">
                             <span className="flex items-center gap-1.5 text-[#20252B]">
-                              <span>{config.emoji}</span>
+                              <SectorIcon className="h-3.5 w-3.5 shrink-0" style={{ color: config.color }} />
                               <span className="font-sans text-[12px]">{config.label}</span>
                             </span>
                             <span className="text-[#777D83] font-semibold">{count}</span>
@@ -1109,7 +1138,10 @@ export default function AdminPage() {
             <div className="p-6 sm:p-8 overflow-y-auto space-y-6 flex-1 text-[#20252B]">
               <div>
                 <div className="flex items-center gap-2 font-mono text-xs text-[#777D83] mb-2">
-                  <span>📍 {previewBrief.state}</span>
+                  <span className="inline-flex items-center gap-1">
+                    <MapPin className="h-3 w-3 text-[#777D83] shrink-0" />
+                    <span>{previewBrief.state}</span>
+                  </span>
                   <span>·</span>
                   <span>Urgency: {previewBrief.urgency_score}/10</span>
                   <span>·</span>
