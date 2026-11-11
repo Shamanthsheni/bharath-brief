@@ -1,133 +1,80 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Button } from '@/components/ui/Button';
-import { ArrowRight, Zap, Globe, MapPin, Clock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
-interface CounterProps {
-  end: number;
-  suffix?: string;
-  duration?: number;
-}
-
-function AnimatedCounter({ end, suffix = '', duration = 1500 }: CounterProps) {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    if (end === 0) return;
-    let start = 0;
-    const increment = end / (duration / 16);
-    const timer = setInterval(() => {
-      start += increment;
-      if (start >= end) {
-        setCount(end);
-        clearInterval(timer);
-      } else {
-        setCount(Math.floor(start));
-      }
-    }, 16);
-    return () => clearInterval(timer);
-  }, [end, duration]);
-
+export function HeroSection() {
   return (
-    <span className="counter-animate">
-      {count.toLocaleString('en-IN')}{suffix}
-    </span>
-  );
-}
-
-interface HeroSectionProps {
-  totalBriefs: number;
-  totalStates: number;
-  lastUpdated: string | null;
-}
-
-export function HeroSection({ totalBriefs, totalStates, lastUpdated }: HeroSectionProps) {
-  return (
-    <section className="relative overflow-hidden">
-      {/* Background pattern */}
-      <div className="absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage: `radial-gradient(circle at 1px 1px, var(--brand) 1px, transparent 0)`,
-          backgroundSize: '32px 32px',
-        }}
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-8 md:pt-24 md:pb-12">
-        <div className="max-w-3xl">
-          {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase mb-6"
-            style={{ backgroundColor: 'var(--accent-light)', color: 'var(--accent)' }}>
-            <Zap className="h-3 w-3" />
-            Updated daily from 5+ free sources
-          </div>
-
-          {/* Headline */}
-          <h1
-            className="text-4xl sm:text-5xl md:text-[56px] font-extrabold leading-[1.1] mb-6"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink-900)' }}
-          >
-            India&apos;s Problems,{' '}
-            <span style={{ color: 'var(--brand)' }}>Structured</span>{' '}
-            for Solvers
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-lg md:text-xl text-ink-500 leading-relaxed mb-8 max-w-2xl">
-            Real pain signals from Google News, GDELT, and government data.
-            Converted into actionable startup briefs with market sizing and
-            validation steps. Updated daily.
-          </p>
-
-          {/* CTAs */}
-          <div className="flex flex-wrap gap-4 mb-12">
-            <Link href="/briefs">
-              <Button size="lg">
-                Browse Problems
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link href="/api-docs">
-              <Button variant="outline" size="lg">
-                Request API Access
-              </Button>
-            </Link>
-          </div>
-
-          {/* Live counters */}
-          <div className="flex flex-wrap gap-6 text-sm">
-            <div className="flex items-center gap-2">
-              <Globe className="h-4 w-4 text-brand" />
-              <span className="font-bold text-ink-900">
-                <AnimatedCounter end={totalBriefs} />
-              </span>
-              <span className="text-ink-500">Problems</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-accent" />
-              <span className="font-bold text-ink-900">10</span>
-              <span className="text-ink-500">Sectors</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-health" />
-              <span className="font-bold text-ink-900">
-                <AnimatedCounter end={totalStates || 28} />
-              </span>
-              <span className="text-ink-500">States</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-agri" />
-              <span className="text-ink-500">
-                {lastUpdated ? `Updated ${new Date(lastUpdated).toLocaleDateString('en-IN')}` : 'Updated today'}
-              </span>
-            </div>
-          </div>
-        </div>
+    <section
+      id="overview"
+      className="relative w-full h-[100dvh] min-h-[640px] flex flex-col justify-center items-center overflow-hidden"
+      style={{ backgroundColor: '#1B293C' }}
+    >
+      {/* 1. Full-screen Generated Abstract Landscape Background */}
+      <div className="absolute inset-0 w-full h-full pointer-events-none select-none">
+        <Image
+          src="/Abstract Blue and Sand Wave Landscape.png"
+          alt="Bharat Brief — Problem Intelligence Landscape"
+          fill
+          priority
+          quality={95}
+          sizes="100vw"
+          className="object-cover object-center"
+        />
+        {/* Subtle upper dark overlay only for optimal text contrast */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(16, 26, 40, 0.44) 0%, rgba(16, 26, 40, 0.22) 40%, rgba(16, 26, 40, 0.0) 75%)',
+          }}
+        />
       </div>
 
-      {/* Saffron bottom border */}
-      <div className="h-[3px]" style={{ background: 'linear-gradient(90deg, var(--accent), var(--brand))' }} />
+      {/* 2. Main Centered Hero Content (Upper-Middle Section) */}
+      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 w-full flex flex-col items-center text-center -mt-4 sm:-mt-8">
+        {/* Main Headline (Manrope, clamp(3.5rem, 6vw, 5.5rem), 400 weight, leading 1.05, tracking -0.055em) */}
+        <h1
+          className="hero-animate-title font-normal text-center text-[#F5F0E7] mx-auto max-w-[900px] mb-6 sm:mb-8"
+          style={{
+            fontSize: 'clamp(2.75rem, 5.5vw, 5.25rem)',
+            lineHeight: 1.05,
+            letterSpacing: '-0.055em',
+            fontFamily: 'var(--font-manrope), sans-serif',
+          }}
+        >
+          <span className="block">India has problems.</span>
+          <span className="block">We find the opportunities.</span>
+        </h1>
+
+        {/* Supporting Description (17-19px, line-height 1.7, rgba(245, 240, 231, 0.85), max-w 700px) */}
+        <p
+          className="hero-animate-desc mx-auto max-w-[700px] text-[16px] sm:text-[18px] md:text-[19px] font-normal leading-[1.7] text-center mb-9 sm:mb-10 px-2"
+          style={{
+            color: 'rgba(245, 240, 231, 0.85)',
+            fontFamily: 'var(--font-manrope), sans-serif',
+          }}
+        >
+          Discover real-world challenges across India through news, government
+          data, and communities. Explore research-backed problem briefs and
+          identify opportunities worth solving.
+        </p>
+
+        {/* Primary CTA (Minimal rectangular button, #20252B background, #F5F0E7 text, 16px 28px padding) */}
+        <div className="hero-animate-cta flex items-center justify-center">
+          <Link
+            href="/briefs"
+            className="group inline-flex items-center gap-3 px-7 py-4 text-[15px] font-medium text-[#F5F0E7] bg-[#20252B] hover:bg-[#2c333b] hover:shadow-xl transition-all duration-200 rounded-none border border-white/10"
+            style={{
+              fontFamily: 'var(--font-manrope), sans-serif',
+            }}
+          >
+            <span>Explore Problem Briefs</span>
+            <ArrowRight className="h-4 w-4 text-[#F5F0E7] transform group-hover:translate-x-1 transition-transform duration-200" />
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
