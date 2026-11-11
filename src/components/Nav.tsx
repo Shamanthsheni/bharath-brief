@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
@@ -17,41 +17,63 @@ export function Nav() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolledPastHero, setScrolledPastHero] = useState(false);
+  const [navVisible, setNavVisible] = useState(true);
+  const lastScrollY = useRef(0);
 
   const isHome = pathname === '/';
   const isFloating = !isHome || scrolledPastHero;
 
   useEffect(() => {
-    if (!isHome) return;
+    // Reset position state on navigation
+    lastScrollY.current = typeof window !== 'undefined' ? window.scrollY : 0;
 
-    const checkScrolled = () => {
-      const hero = document.getElementById('overview');
-      if (hero) {
-        const rect = hero.getBoundingClientRect();
-        // Hero is considered scrolled past when its bottom reaches near/above the top navbar
-        // or when scroll position exceeds the hero height minus top navbar offset
-        const isPast = rect.bottom <= 80 || window.scrollY >= Math.max(hero.offsetHeight - 80, 200);
-        setScrolledPastHero(isPast);
-      } else {
-        const threshold = Math.max((window.innerHeight || 600) - 80, 200);
-        setScrolledPastHero(window.scrollY >= threshold);
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      const delta = currentScrollY - lastScrollY.current;
+
+      // 1. Always keep navbar visible at top of page (within 20px)
+      if (currentScrollY <= 20) {
+        setNavVisible(true);
+      }
+      // 2. Hide when scrolling down by at least 6px and past 50px
+      else if (delta > 6 && currentScrollY > 50) {
+        if (!mobileOpen) {
+          setNavVisible(false);
+        }
+      }
+      // 3. Show when scrolling up by at least 6px
+      else if (delta < -6) {
+        setNavVisible(true);
+      }
+
+      lastScrollY.current = currentScrollY;
+
+      // Update hero threshold for home page
+      if (isHome) {
+        const hero = document.getElementById('overview');
+        if (hero) {
+          const rect = hero.getBoundingClientRect();
+          const isPast = rect.bottom <= 80 || currentScrollY >= Math.max(hero.offsetHeight - 80, 200);
+          setScrolledPastHero(isPast);
+        } else {
+          const threshold = Math.max((window.innerHeight || 600) - 80, 200);
+          setScrolledPastHero(currentScrollY >= threshold);
+        }
       }
     };
 
-    // Check immediately on mount and on first paint frame
-    checkScrolled();
-    const rafId = requestAnimationFrame(checkScrolled);
+    handleScroll();
+    const rafId = requestAnimationFrame(handleScroll);
 
-    // High performance scroll & resize listeners (continuous, dynamic)
-    window.addEventListener('scroll', checkScrolled, { passive: true });
-    window.addEventListener('resize', checkScrolled, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
 
-    // IntersectionObserver with automatic retry to attach once DOM is ready
     let observer: IntersectionObserver | null = null;
     let retryCount = 0;
     const maxRetries = 20;
 
     const tryAttachObserver = () => {
+      if (!isHome) return;
       const heroElement = document.getElementById('overview');
       if (!heroElement) {
         if (retryCount < maxRetries) {
@@ -63,7 +85,6 @@ export function Nav() {
 
       observer = new IntersectionObserver(
         ([entry]) => {
-          // When hero is completely out of the upper viewport margin, switch to floating pill
           setScrolledPastHero(!entry.isIntersecting);
         },
         {
@@ -75,25 +96,31 @@ export function Nav() {
       observer.observe(heroElement);
     };
 
-    tryAttachObserver();
+    if (isHome) {
+      tryAttachObserver();
+    }
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', checkScrolled);
-      window.removeEventListener('resize', checkScrolled);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
       if (observer) {
         observer.disconnect();
       }
     };
-  }, [isHome]);
+  }, [isHome, mobileOpen, pathname]);
 
   return (
     <>
       <header
-        className={`fixed inset-x-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`fixed inset-x-0 z-50 transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isFloating
             ? 'top-3 sm:top-5 px-4 sm:px-6 pointer-events-none'
             : 'top-0 px-6 lg:px-12 pointer-events-auto'
+        } ${
+          navVisible
+            ? 'translate-y-0 opacity-100'
+            : '-translate-y-28 opacity-0 pointer-events-none'
         }`}
       >
         <div
