@@ -126,7 +126,8 @@ export function FilterBar({ sectorCounts = {} }: FilterBarProps) {
           <select
             value={currentState}
             onChange={(e) => updateFilters({ state: e.target.value })}
-            className="w-full rounded-lg border border-[#E8E2D8] bg-white px-3 py-1.5 text-xs text-[#20252B] outline-none focus:border-[#31577D] transition-colors appearance-none cursor-pointer"
+            className="w-full rounded-lg border border-[#E8E2D8] bg-white px-3 py-1.5 text-xs text-[#20252B] outline-none focus:outline-none focus:ring-0 focus:border-[#31577D] transition-colors appearance-none cursor-pointer"
+            style={{ outline: 'none' }}
           >
             <option value="">All India (Nationwide)</option>
             {INDIAN_STATES.map((s) => (

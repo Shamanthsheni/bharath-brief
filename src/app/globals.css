@@ -299,7 +299,16 @@ html {
 :focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
-  border-radius: 2px;
+}
+
+/* Prevent outer outline spill on form inputs and select elements */
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none !important;
 }
 
 /* ── Selection ── */
