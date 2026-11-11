@@ -122,22 +122,24 @@
 
 /* ── Base Styles ── */
 
-body {
-  font-family: var(--font-manrope), sans-serif;
-  color: var(--charcoal);
-  background-color: #FAF8F5;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@layer base {
+  body {
+    font-family: var(--font-manrope), sans-serif;
+    color: var(--charcoal);
+    background-color: #FAF8F5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-h1, h2, h3, h4 {
-  font-family: var(--font-manrope), sans-serif;
-  color: inherit;
-  line-height: 1.15;
-}
+  h1, h2, h3, h4 {
+    font-family: var(--font-manrope), sans-serif;
+    color: inherit;
+    line-height: 1.15;
+  }
 
-code, .mono {
-  font-family: var(--font-mono);
+  code, .mono {
+    font-family: var(--font-mono);
+  }
 }
 
 /* ── Editorial Entrance Animations ── */

@@ -173,14 +173,12 @@ export function SectorCard({ sector, index, briefCount }: SectorCardProps) {
           priority={false}
         />
 
-        {/* Subtle Slate-Blue Overlay (25–35% opacity) with tone balancing for text contrast */}
+        {/* Dark Slate Scrim Overlay ensuring high text contrast against any image */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(28, 44, 62, 0.45) 0%, rgba(49, 87, 125, 0.32) 100%)',
-            backdropFilter: 'saturate(115%)',
-            WebkitBackdropFilter: 'saturate(115%)',
+              'linear-gradient(180deg, rgba(16, 24, 36, 0.7) 0%, rgba(16, 24, 36, 0.62) 50%, rgba(16, 24, 36, 0.78) 100%)',
           }}
         />
       </div>
@@ -190,16 +188,18 @@ export function SectorCard({ sector, index, briefCount }: SectorCardProps) {
         {/* Top: Sector Index & Arrow Indicator */}
         <div className="flex items-center justify-between mb-4">
           <span
-            className={`text-[11px] font-mono transition-colors duration-300 font-medium ${
-              isHovered ? 'text-[#F5F0E7]/85' : 'text-[#777D83]/80'
-            }`}
+            className="text-[11px] font-mono transition-colors duration-300 font-medium"
+            style={{
+              color: isHovered ? 'rgba(255, 255, 255, 0.9)' : 'rgba(119, 125, 131, 0.8)',
+              textShadow: isHovered ? '0 1px 2px rgba(0, 0, 0, 0.5)' : 'none',
+            }}
           >
             {formattedIndex}
           </span>
           <ArrowRight
             className={`h-3.5 w-3.5 transition-all duration-300 transform ${
               isHovered
-                ? 'text-[#F5F0E7] opacity-100 translate-x-0'
+                ? 'text-white opacity-100 translate-x-0'
                 : 'text-[#777D83] opacity-0 -translate-x-1'
             }`}
           />
@@ -208,16 +208,20 @@ export function SectorCard({ sector, index, briefCount }: SectorCardProps) {
         {/* Center: Sector Name & Concise Scope */}
         <div className="my-auto py-1">
           <h3
-            className={`text-lg font-medium transition-colors duration-300 mb-1 tracking-tight ${
-              isHovered ? 'text-[#F5F0E7]' : 'text-[#20252B]'
-            }`}
+            className="text-lg font-semibold transition-colors duration-300 mb-1 tracking-tight"
+            style={{
+              color: isHovered ? '#FFFFFF' : '#20252B',
+              textShadow: isHovered ? '0 1px 3px rgba(0, 0, 0, 0.6)' : 'none',
+            }}
           >
             {sector.name}
           </h3>
           <p
-            className={`text-xs line-clamp-1 font-normal leading-normal transition-colors duration-300 ${
-              isHovered ? 'text-[#F5F0E7]/80' : 'text-[#777D83]'
-            }`}
+            className="text-xs line-clamp-1 font-normal leading-normal transition-colors duration-300"
+            style={{
+              color: isHovered ? 'rgba(255, 255, 255, 0.92)' : '#777D83',
+              textShadow: isHovered ? '0 1px 2px rgba(0, 0, 0, 0.5)' : 'none',
+            }}
           >
             {sector.desc}
           </p>
@@ -225,17 +229,20 @@ export function SectorCard({ sector, index, briefCount }: SectorCardProps) {
 
         {/* Bottom: Signal Metric */}
         <div
-          className={`mt-4 pt-3 border-t flex items-center justify-between text-xs font-mono transition-colors duration-300 ${
-            isHovered
-              ? 'border-white/20 text-[#F5F0E7]/75'
-              : 'border-[#E8E2D8]/70 text-[#777D83]'
-          }`}
+          className="mt-4 pt-3 border-t flex items-center justify-between text-xs font-mono transition-colors duration-300"
+          style={{
+            borderColor: isHovered ? 'rgba(255, 255, 255, 0.25)' : 'rgba(232, 226, 216, 0.7)',
+            color: isHovered ? 'rgba(255, 255, 255, 0.88)' : '#777D83',
+            textShadow: isHovered ? '0 1px 2px rgba(0, 0, 0, 0.5)' : 'none',
+          }}
         >
           <span>Signals Verified</span>
           <span
-            className={`font-semibold transition-colors duration-300 ${
-              isHovered ? 'text-[#F5F0E7]' : 'text-[#20252B]'
-            }`}
+            className="font-semibold transition-colors duration-300"
+            style={{
+              color: isHovered ? '#FFFFFF' : '#20252B',
+              textShadow: isHovered ? '0 1px 2px rgba(0, 0, 0, 0.5)' : 'none',
+            }}
           >
             {briefCount > 0 ? `${briefCount} Briefs` : 'Active'}
           </span>
