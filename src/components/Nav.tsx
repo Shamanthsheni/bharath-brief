@@ -24,24 +24,66 @@ export function Nav() {
   useEffect(() => {
     if (!isHome) return;
 
-    const heroElement = document.getElementById('overview');
-    if (!heroElement) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        // When hero leaves viewport, transform into floating pill
-        setScrolledPastHero(!entry.isIntersecting);
-      },
-      {
-        threshold: 0,
-        rootMargin: '-80px 0px 0px 0px',
+    const checkScrolled = () => {
+      const hero = document.getElementById('overview');
+      if (hero) {
+        const rect = hero.getBoundingClientRect();
+        // Hero is considered scrolled past when its bottom reaches near/above the top navbar
+        // or when scroll position exceeds the hero height minus top navbar offset
+        const isPast = rect.bottom <= 80 || window.scrollY >= Math.max(hero.offsetHeight - 80, 200);
+        setScrolledPastHero(isPast);
+      } else {
+        const threshold = Math.max((window.innerHeight || 600) - 80, 200);
+        setScrolledPastHero(window.scrollY >= threshold);
       }
-    );
+    };
 
-    observer.observe(heroElement);
+    // Check immediately on mount and on first paint frame
+    checkScrolled();
+    const rafId = requestAnimationFrame(checkScrolled);
+
+    // High performance scroll & resize listeners (continuous, dynamic)
+    window.addEventListener('scroll', checkScrolled, { passive: true });
+    window.addEventListener('resize', checkScrolled, { passive: true });
+
+    // IntersectionObserver with automatic retry to attach once DOM is ready
+    let observer: IntersectionObserver | null = null;
+    let retryCount = 0;
+    const maxRetries = 20;
+
+    const tryAttachObserver = () => {
+      const heroElement = document.getElementById('overview');
+      if (!heroElement) {
+        if (retryCount < maxRetries) {
+          retryCount++;
+          setTimeout(tryAttachObserver, 150);
+        }
+        return;
+      }
+
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          // When hero is completely out of the upper viewport margin, switch to floating pill
+          setScrolledPastHero(!entry.isIntersecting);
+        },
+        {
+          threshold: 0,
+          rootMargin: '-80px 0px 0px 0px',
+        }
+      );
+
+      observer.observe(heroElement);
+    };
+
+    tryAttachObserver();
 
     return () => {
-      observer.disconnect();
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', checkScrolled);
+      window.removeEventListener('resize', checkScrolled);
+      if (observer) {
+        observer.disconnect();
+      }
     };
   }, [isHome]);
 
