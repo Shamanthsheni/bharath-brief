@@ -51,3 +51,4 @@ pipeline/*.log
 # Local diagnostic scripts (not part of the GitHub Actions pipeline)
 pipeline/run_local_test.py
 pipeline/test_gemini_sdk.py
+env.local

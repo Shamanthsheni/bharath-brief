@@ -1,23 +1,38 @@
 import type { Metadata } from "next";
+import { Manrope, Fraunces } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
 
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
-    default: "Bharat Brief — India's Problem Intelligence Platform",
+    default: "Bharat Brief — India's Open Problem Intelligence Platform",
     template: "%s | Bharat Brief",
   },
   description:
-    "Real startup problems from India. Sourced daily from news, government data, and communities. Actionable briefs with market size and validation steps.",
+    "Discover real-world challenges across India through news, government data, and communities. Explore research-backed problem briefs and identify opportunities worth solving.",
   keywords: [
     "India problems", "startup ideas India", "problem intelligence",
-    "market research India", "social impact", "rural India",
+    "market research India", "social impact", "open intelligence",
   ],
   authors: [{ name: "Bharat Brief" }],
   openGraph: {
-    title: "Bharat Brief — India's Problem Intelligence Platform",
-    description: "Real startup problems from India, structured for solvers.",
+    title: "Bharat Brief — India's Open Problem Intelligence Platform",
+    description: "India has problems. We find the opportunities.",
     url: "https://bharatbrief.vercel.app",
     siteName: "Bharat Brief",
     locale: "en_IN",
@@ -37,11 +52,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
-      <body
-        className="min-h-full flex flex-col"
-        style={{ fontFamily: "var(--font-body)" }}
-      >
+    <html lang="en" className={`h-full antialiased ${manrope.variable} ${fraunces.variable}`}>
+      <body className="min-h-full flex flex-col font-sans">
         <Nav />
         <main className="flex-1">{children}</main>
         <Footer />

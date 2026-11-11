@@ -1,24 +1,34 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
 /* ──────────────────────────────────────────────────────────
    Bharat Brief — Design System
-   Magazine meets data intelligence. The Ken meets Linear.
+   India's Open Problem Intelligence Platform
    ────────────────────────────────────────────────────────── */
 
 :root {
-  /* Brand */
-  --brand: #0F4C81;
-  --brand-light: #E8F1FB;
-  --accent: #FF6B35;
-  --accent-light: #FFF0EB;
+  /* Brand palette */
+  --primary-blue: #31577D;
+  --warm-ivory: #F5F0E7;
+  --charcoal: #20252B;
+  --muted-sand: #D8C6AC;
+  --soft-saffron: #C68B45;
+  --forest-green: #426B55;
+  --mist-blue: #DCE5EC;
+  --muted-grey: #777D83;
+
+  /* Brand backwards-compat aliases */
+  --brand: #31577D;
+  --brand-light: #DCE5EC;
+  --accent: #C68B45;
+  --accent-light: #F5F0E7;
 
   /* Sector colors */
   --health: #DC2626;      --health-bg: #FEF2F2;
-  --agri: #16A34A;        --agri-bg: #F0FDF4;
-  --finance: #2563EB;     --finance-bg: #EFF6FF;
+  --agri: #426B55;        --agri-bg: #F0FDF4;
+  --finance: #31577D;     --finance-bg: #EFF6FF;
   --education: #7C3AED;   --education-bg: #F5F3FF;
-  --infra: #D97706;       --infra-bg: #FFFBEB;
+  --infra: #C68B45;       --infra-bg: #FFFBEB;
   --msme: #0891B2;        --msme-bg: #ECFEFF;
   --climate: #059669;     --climate-bg: #ECFDF5;
   --women: #DB2777;       --women-bg: #FDF2F8;
@@ -26,30 +36,43 @@
   --water: #0284C7;       --water-bg: #F0F9FF;
 
   /* Ink scale */
-  --ink-900: #0A0A0A;
+  --ink-900: #20252B;
   --ink-700: #374151;
-  --ink-500: #6B7280;
-  --ink-300: #D1D5DB;
+  --ink-500: #777D83;
+  --ink-300: #D8C6AC;
   --ink-100: #F3F4F6;
   --surface: #FFFFFF;
-  --surface-2: #FAFAFA;
+  --surface-2: #FAF8F5;
   --border: #E5E7EB;
 
   /* Urgency colors */
-  --urgency-low: #16A34A;
-  --urgency-mid: #D97706;
+  --urgency-low: #426B55;
+  --urgency-mid: #C68B45;
   --urgency-high: #DC2626;
+
+  /* Fonts */
+  --font-manrope: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-fraunces: 'Fraunces', Georgia, serif;
 }
 
 @theme inline {
   --color-background: var(--surface);
   --color-foreground: var(--ink-700);
 
-  /* Brand */
-  --color-brand: var(--brand);
-  --color-brand-light: var(--brand-light);
-  --color-accent: var(--accent);
-  --color-accent-light: var(--accent-light);
+  /* Brand Colors */
+  --color-primary-blue: var(--primary-blue);
+  --color-warm-ivory: var(--warm-ivory);
+  --color-charcoal: var(--charcoal);
+  --color-muted-sand: var(--muted-sand);
+  --color-soft-saffron: var(--soft-saffron);
+  --color-forest-green: var(--forest-green);
+  --color-mist-blue: var(--mist-blue);
+  --color-muted-grey: var(--muted-grey);
+
+  --color-brand: var(--primary-blue);
+  --color-brand-light: var(--mist-blue);
+  --color-accent: var(--soft-saffron);
+  --color-accent-light: var(--warm-ivory);
 
   /* Sectors */
   --color-health: var(--health);
@@ -74,10 +97,10 @@
   --color-water-bg: var(--water-bg);
 
   /* Ink scale */
-  --color-ink-900: var(--ink-900);
+  --color-ink-900: var(--charcoal);
   --color-ink-700: var(--ink-700);
-  --color-ink-500: var(--ink-500);
-  --color-ink-300: var(--ink-300);
+  --color-ink-500: var(--muted-grey);
+  --color-ink-300: var(--muted-sand);
   --color-ink-100: var(--ink-100);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -89,29 +112,127 @@
   --color-urgency-high: var(--urgency-high);
 
   /* Fonts */
-  --font-display: 'Playfair Display', serif;
-  --font-body: 'Inter', sans-serif;
+  --font-sans: var(--font-manrope);
+  --font-serif: var(--font-fraunces);
+  --font-display: var(--font-manrope);
+  --font-body: var(--font-manrope);
   --font-mono: 'JetBrains Mono', monospace;
 }
 
 /* ── Base Styles ── */
 
 body {
-  font-family: var(--font-body);
-  color: var(--ink-700);
+  font-family: var(--font-manrope), sans-serif;
+  color: var(--charcoal);
   background: var(--surface);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--font-display);
-  color: var(--ink-900);
-  line-height: 1.2;
+  font-family: var(--font-manrope), sans-serif;
+  color: inherit;
+  line-height: 1.15;
 }
 
 code, .mono {
   font-family: var(--font-mono);
+}
+
+/* ── Editorial Entrance Animations ── */
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-animate-title {
+  animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-animate-desc {
+  animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
+  opacity: 0;
+}
+
+.hero-animate-cta {
+  animation: heroFadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-animate-title,
+  .hero-animate-desc,
+  .hero-animate-cta {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ── Glassmorphism: Dark/Atmospheric Sky Frosted Glass ── */
+.glass-nav-sky {
+  background: rgba(255, 255, 255, 0.06);
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 
+    0 16px 40px -10px rgba(0, 0, 0, 0.35),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ── Glassmorphism: Light Sandstone / Page Frosted Glass ── */
+.glass-nav-light {
+  background: rgba(255, 255, 255, 0.74);
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(255, 255, 255, 0.35) 100%
+  );
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 
+    0 16px 40px -12px rgba(15, 23, 42, 0.12),
+    0 1px 3px 0 rgba(15, 23, 42, 0.04),
+    inset 0 1px 2px 0 rgba(255, 255, 255, 1);
+}
+
+.glass-pill-active-sky {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.glass-pill-active-light {
+  background: rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.05);
+}
+
+/* ── Intelligence Arc Pulse Animation ── */
+@keyframes arc-flow {
+  0% { stroke-dashoffset: 200; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.arc-signal-pulse {
+  animation: arc-flow linear infinite;
 }
 
 /* ── Urgency Meter Animation ── */
