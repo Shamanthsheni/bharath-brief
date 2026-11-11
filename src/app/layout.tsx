@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope, Fraunces } from "next/font/google";
+import { Manrope, Fraunces, Poppins } from "next/font/google";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
@@ -15,6 +15,13 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-fraunces",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-poppins",
   display: "swap",
 });
 
@@ -52,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`h-full antialiased ${manrope.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`h-full antialiased ${manrope.variable} ${fraunces.variable} ${poppins.variable}`}>
       <body className="min-h-full flex flex-col font-sans bg-[#FAF8F5]">
         <Nav />
         <main className="flex-1 bg-[#FAF8F5]">{children}</main>

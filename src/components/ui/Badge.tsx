@@ -18,9 +18,9 @@ export function Badge({ sector, size = 'sm', showEmoji = false, className }: Bad
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 font-mono uppercase tracking-[0.14em] font-medium rounded border border-[#E8E2D8] bg-[#FAF8F5] text-[#31577D]',
-        size === 'sm' && 'px-2 py-0.5 text-[10px]',
-        size === 'md' && 'px-2.5 py-1 text-[11px]',
+        'inline-flex items-center gap-1.5 font-medium rounded-full border border-[#31577D]/20 bg-[#31577D]/5 text-[#31577D]',
+        size === 'sm' && 'px-2.5 py-0.5 text-xs',
+        size === 'md' && 'px-3 py-1 text-xs',
         className
       )}
     >
