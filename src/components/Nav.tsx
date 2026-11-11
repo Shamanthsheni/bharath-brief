@@ -1,92 +1,138 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
-import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 
-const navLinks = [
-  { href: '/briefs', label: 'Problems' },
-  { href: '/api-docs', label: 'API' },
+const centerNavLinks = [
+  { href: '/#overview', label: 'Overview' },
+  { href: '/briefs', label: 'Discover' },
+  { href: '/#sectors', label: 'Sectors' },
+  { href: '/#how-it-works', label: 'How It Works' },
   { href: '/about', label: 'About' },
-  { href: '/admin', label: 'Admin Login' },
 ];
 
 export function Nav() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const isHome = pathname === '/';
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 40);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-surface/95 backdrop-blur-md">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <div
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-white font-bold text-sm"
-              style={{ background: 'linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%)' }}
-            >
-              BB
-            </div>
-            <span className="text-xl font-bold" style={{ fontFamily: 'var(--font-display)', color: 'var(--brand)' }}>
+    <header
+      className={`fixed top-0 inset-x-0 z-50 w-full transition-all duration-300 ${
+        scrolled
+          ? 'bg-[#182332]/85 backdrop-blur-md border-b border-white/10'
+          : isHome
+          ? 'bg-transparent border-transparent'
+          : 'bg-[#182332] border-b border-white/10'
+      }`}
+    >
+      <div className="mx-auto max-w-7xl px-6 lg:px-12">
+        <div className="flex h-20 sm:h-24 items-center justify-between">
+          {/* Left: Bharat Brief Wordmark (Manrope, Medium weight) */}
+          <Link
+            href="/"
+            className="flex items-center group focus-visible:outline-none"
+          >
+            <span className="text-lg sm:text-[19px] font-medium text-[#F5F0E7] tracking-tight group-hover:opacity-90 transition-opacity">
               Bharat Brief
             </span>
           </Link>
 
-          {/* Desktop links */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
+          {/* Centre: Navigation Links (14px Manrope, Medium weight, Generous spacing) */}
+          <nav
+            aria-label="Desktop Navigation"
+            className="hidden lg:flex items-center gap-9"
+          >
+            {centerNavLinks.map((link) => (
               <Link
-                key={link.href}
+                key={link.label}
                 href={link.href}
-                className={cn(
-                  'text-sm font-medium transition-colors hover:text-brand',
-                  pathname === link.href ? 'text-brand' : 'text-ink-500'
-                )}
+                className="text-[14px] font-medium text-[#F5F0E7]/80 hover:text-[#F5F0E7] transition-colors duration-200 tracking-normal"
               >
                 {link.label}
               </Link>
             ))}
+          </nav>
+
+          {/* Right: API Docs & Explore Briefs Button */}
+          <div className="hidden sm:flex items-center gap-7">
             <Link
               href="/api-docs"
-              className="rounded-lg border-2 border-brand px-4 py-1.5 text-sm font-semibold text-brand hover:bg-brand-light transition-colors"
+              className="text-[14px] font-medium text-[#F5F0E7]/85 hover:text-[#F5F0E7] transition-colors duration-200"
             >
-              Request API Key
+              API Docs
+            </Link>
+
+            <Link
+              href="/briefs"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-[14px] font-medium text-[#F5F0E7] border border-[#F5F0E7]/35 hover:border-[#F5F0E7] hover:bg-[#F5F0E7]/10 transition-all duration-200"
+            >
+              <span>Explore Briefs</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#F5F0E7]" />
             </Link>
           </div>
 
-          {/* Mobile toggle */}
+          {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden p-2 text-ink-500 hover:text-ink-900"
             onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
+            className="lg:hidden p-2 -mr-2 text-[#F5F0E7] hover:opacity-80 focus:outline-none"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
         </div>
 
-        {/* Mobile menu */}
+        {/* Responsive Mobile Navigation Drawer */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-border py-4 space-y-3">
-            {navLinks.map((link) => (
+          <div className="lg:hidden border-t border-white/10 bg-[#16212F]/95 backdrop-blur-xl px-4 py-6 space-y-4 shadow-2xl">
+            <div className="space-y-2">
+              {centerNavLinks.map((link) => (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="block px-3 py-2 text-[15px] font-medium text-[#F5F0E7]/85 hover:text-[#F5F0E7] hover:bg-white/5 transition-colors"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="pt-4 border-t border-white/10 space-y-3">
               <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  'block px-3 py-2 text-sm font-medium rounded-lg transition-colors',
-                  pathname === link.href
-                    ? 'bg-brand-light text-brand'
-                    : 'text-ink-500 hover:bg-ink-100'
-                )}
+                href="/api-docs"
                 onClick={() => setMobileOpen(false)}
+                className="block px-3 py-2 text-[14px] font-medium text-[#F5F0E7]/80 hover:text-[#F5F0E7]"
               >
-                {link.label}
+                API Docs
               </Link>
-            ))}
+
+              <Link
+                href="/briefs"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center gap-2 w-full px-5 py-3 text-[14px] font-medium text-[#F5F0E7] border border-[#F5F0E7]/40 hover:bg-white/10 transition-colors"
+              >
+                <span>Explore Briefs</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         )}
       </div>
-    </nav>
+    </header>
   );
 }
