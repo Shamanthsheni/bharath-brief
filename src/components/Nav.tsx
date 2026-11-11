@@ -269,9 +269,6 @@ export function Nav() {
           )}
         </div>
       </header>
-
-      {/* Non-home route spacer so content is never obscured by the fixed nav */}
-      {!isHome && <div className="h-20 sm:h-24 w-full" aria-hidden="true" />}
     </>
   );
 }

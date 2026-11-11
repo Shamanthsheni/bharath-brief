@@ -112,28 +112,28 @@ function BriefFeedContent() {
   const totalBriefsCount = stats?.total || data?.total || 0;
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] pt-20 sm:pt-24 pb-16">
+    <div className="min-h-screen bg-[#FAF8F5] pt-24 sm:pt-28 pb-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* ── 1. Editorial Page Header ── */}
-        <header className="mb-8 sm:mb-10 pb-6 border-b border-[#E8E2D8]">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-3xl">
-              <span className="text-xs font-mono tracking-[0.25em] uppercase text-[#31577D] font-semibold mb-3 block">
+        <header className="mb-6 sm:mb-8 pb-5 border-b border-[#E8E2D8]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <span className="text-[11px] font-mono tracking-[0.2em] uppercase text-[#31577D] font-semibold mb-2 block">
                 BHARAT BRIEF / DISCOVER
               </span>
               <h1
-                className="text-3xl sm:text-4xl lg:text-5xl font-light text-[#20252B] tracking-tight leading-[1.1] mb-4"
+                className="text-2xl sm:text-3xl lg:text-4xl font-light text-[#20252B] tracking-tight leading-tight mb-2"
                 style={{ fontFamily: 'var(--font-manrope), sans-serif' }}
               >
                 Explore India&apos;s problem landscape.
               </h1>
-              <p className="text-base sm:text-lg text-[#777D83] font-normal leading-relaxed max-w-2xl">
-                Discover emerging challenges across sectors, regions, and communities. Every brief brings together real-world signals, research, and opportunities worth investigating.
+              <p className="text-sm sm:text-base text-[#777D83] font-normal leading-relaxed max-w-2xl">
+                Discover emerging challenges across sectors, regions, and communities backed by verified intelligence signals.
               </p>
             </div>
 
             {/* Dynamic Total Briefs Indicator */}
-            <div className="shrink-0 flex items-center gap-3 self-start md:self-end px-4 py-2.5 rounded-full border border-[#E8E2D8] bg-white shadow-sm">
+            <div className="shrink-0 flex items-center gap-2.5 self-start md:self-end px-3.5 py-1.5 rounded-full border border-[#E8E2D8] bg-white shadow-2xs">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#426B55] opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#426B55]" />
@@ -374,12 +374,12 @@ export default function BriefsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAF8F5] pt-20 sm:pt-24 pb-16">
+        <div className="min-h-screen bg-[#FAF8F5] pt-24 sm:pt-28 pb-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-8 pb-6 border-b border-[#E8E2D8] animate-pulse">
-              <div className="h-4 w-32 bg-[#E8E2D8]/60 rounded mb-3" />
-              <div className="h-10 w-96 max-w-full bg-[#E8E2D8]/70 rounded mb-4" />
-              <div className="h-5 w-80 max-w-full bg-[#E8E2D8]/50 rounded" />
+            <div className="mb-6 sm:mb-8 pb-5 border-b border-[#E8E2D8] animate-pulse">
+              <div className="h-3.5 w-28 bg-[#E8E2D8]/60 rounded mb-2" />
+              <div className="h-8 w-80 max-w-full bg-[#E8E2D8]/70 rounded mb-2" />
+              <div className="h-4 w-96 max-w-full bg-[#E8E2D8]/50 rounded" />
             </div>
             <BriefGrid briefs={[]} loading={true} />
           </div>
